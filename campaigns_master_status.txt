@@ -1,0 +1,9 @@
+# MASTER CAMPAIGN STATUS
+# Ändern Sie 'paused' zu 'active' und starten Sie den Scheduler (Option 2)
+
+INDEX | STATUS | PAUSED_BY_EMAIL        | CSV_FILE
+----------------------------------------------------------------------
+1     | active | -                      | /home/henry/Vault/BREVO/API_DATA/email_campaign_1.csv
+
+# Statistik:
+# Aktiv: 1 | Pausiert: 0 | Gesamt: 1

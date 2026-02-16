@@ -1,0 +1,152 @@
+/*
+ * Sidebar Navigation Component
+ * Schmale Icon-Sidebar (klassische Sidebar-Breite)
+ * 8pt Grid-Alignment: 80px width = 10u
+ */
+
+.sidebar {
+  width: 80px;                               /* 10u - klassische schmale Sidebar */
+  background: var(--bg-card);
+  border: none;
+  border-radius: 0;                          /* Kein radius - geht bis zum Rand */
+  border-right: 1px solid var(--border-default);
+  padding: var(--space-6) var(--sp-2);      /* 24px vertikal, 8px horizontal */
+  box-shadow: var(--shadow-sm), var(--glow-header);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);                       /* 12px = 1.5u between buttons */
+  min-height: 100vh;
+  box-sizing: border-box;
+  flex-shrink: 0;                            /* CRITICAL: Prevent flex shrinking */
+  transition: box-shadow var(--transition-normal);
+}
+
+.sidebar:hover {
+  box-shadow: var(--shadow-md), var(--glow-header);
+}
+
+body.glow-disabled .sidebar {
+  box-shadow: var(--shadow-sm);
+}
+
+body.glow-disabled .sidebar:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Navigation Section */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);                       /* 8px = 1u gap between buttons */
+}
+
+/* Sidebar Navigation Buttons - Icon Only */
+.sidebar-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-2);                      /* 8px = 1u all sides */
+  width: 100%;                               /* Full sidebar width minus container padding */
+  height: 48px;                              /* 6u - quadratischer Button */
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition-normal);
+  box-sizing: border-box;
+  user-select: none;
+}
+
+/* Text-Labels verstecken in schmaler Sidebar */
+.sidebar-nav-button span {
+  display: none;
+}
+
+.sidebar-nav-button:hover {
+  color: var(--color-primary);
+  background: var(--bg-subtle);
+}
+
+.sidebar-nav-button.active {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.sidebar-nav-button:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 0px;
+}
+
+/* Icon sizing in sidebar */
+.sidebar-nav-button .icon {
+  width: 1.5rem;                             /* 24px icons */
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* Responsive: Tablet (641px - 1023px) */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .sidebar {
+    width: 72px;                             /* 9u: etwas schmaler auf Tablet */
+    padding: var(--space-4) var(--sp-2);
+  }
+
+  .sidebar-nav-button {
+    height: 44px;                            /* 5.5u */
+  }
+}
+
+/* Responsive: Mobile (<640px) - Horizontale Top-Bar */
+@media (max-width: 640px) {
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    border-right: none;
+    border-left: none;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: var(--space-2);                     /* Tighter gap on mobile */
+  }
+
+  .sidebar-nav-button {
+    flex: 0 1 calc(50% - var(--space-2));    /* 2 columns on mobile */
+    height: auto;
+    min-height: 56px;                        /* 7u - touch-friendly */
+    flex-direction: column;                  /* Icon + Text vertikal */
+    gap: var(--sp-1);                        /* 4px gap */
+    padding: var(--sp-2);
+    background: transparent;
+    border: none;
+  }
+
+  /* Text-Labels auf Mobile wieder anzeigen */
+  .sidebar-nav-button span {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .sidebar-nav-button .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+/* Print: Sidebar ausblenden */
+@media print {
+  .sidebar {
+    display: none !important;
+  }
+}

@@ -1,0 +1,43 @@
+<aside class="sidebar">
+  <nav class="sidebar-nav">
+    <!-- Grid Debug Button -->
+    <button id="gridDebugBtn" class="sidebar-nav-button grid-debug-btn" onclick="toggleGridDebug()"
+            aria-label="8pt Grid Debug Overlay ein-/ausblenden"
+            data-tooltip="Grid Debug: Zeigt 8pt Baseline-Raster (rot) und Spalten-Grid (blau) als Overlay – zum Prüfen der Ausrichtung">
+      <svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg>
+      <span>Grid</span>
+    </button>
+
+    <!-- Glow Effects Toggle -->
+    <button id="glowToggleBtn" class="sidebar-nav-button glow-toggle-btn" onclick="openGlowModal()"
+            aria-label="Glow-Einstellungen öffnen"
+            data-tooltip="Glow-Effekte konfigurieren: Farbe, Intensität und Blur pro Kampagnen-Status">
+      <svg class="icon" aria-hidden="true"><use href="#icon-activity"/></svg>
+      <span>Glow</span>
+    </button>
+
+    <!-- Colors/Theme Toggle -->
+    <button id="farbenBtn" class="sidebar-nav-button farben-btn" onclick="openFarbenModal()"
+            aria-label="Farben anpassen"
+            data-tooltip="Themes wechseln und Farben anpassen">
+      <svg class="icon" aria-hidden="true"><use href="#icon-palette"/></svg>
+      <span>Farben</span>
+    </button>
+
+    <!-- Documentation Mode -->
+    <button id="dokuModeBtn" class="sidebar-nav-button doku-mode-toggle" onclick="toggleDokuMode()"
+            aria-label="Dokumentationsmodus ein-/ausschalten"
+            data-tooltip="Doku-Modus: Aktiviert einen globalen Inspektionsmodus – UI wird eingefroren, Hover über Elemente zeigt deren Dokumentation">
+      <svg class="icon" aria-hidden="true"><use href="#icon-alert"/></svg>
+      <span>Doku</span>
+    </button>
+
+    <!-- Settings -->
+    <button class="sidebar-nav-button settings-button" onclick="openSettings()"
+            aria-label="Einstellungen"
+            data-tooltip="Einstellungen öffnen - Scheduler steuern, Timer konfigurieren, Kampagnen hinzufügen">
+      <svg class="icon"><use href="#icon-settings"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+</aside>

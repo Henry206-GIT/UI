@@ -1,0 +1,39 @@
+# Umgebungsvariablen und sensible Daten
+.env
+.env.local
+.env.*.local
+.env.backup
+config.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Logs
+*.log
+email_automation.log
+
+# Backup folder (may contain sensitive data)
+backup/
+
+# Status-Dateien
+campaign_status*.json
+campaigns_status.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

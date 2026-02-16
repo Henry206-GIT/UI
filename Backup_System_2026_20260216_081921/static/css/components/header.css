@@ -1,0 +1,83 @@
+/* ===== Header - Clear and functional ===== */
+.header {
+  background: var(--bg-card);
+  border: none; /* REMOVED: 1px border adds 2px to outer */
+  outline: 1px solid var(--border-default);
+  outline-offset: -1px;
+  border-radius: var(--radius-lg);
+  padding: 24px; /* 3u — was var(--space-6), now fixed */
+  box-shadow: var(--shadow-sm), var(--glow-header);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px; /* 2u — was var(--space-4), now fixed */
+  min-height: 80px; /* 10u (10×8px) - reduced from 120px since no controls */
+  box-sizing: border-box;
+  transition: box-shadow var(--transition-normal);
+}
+
+.header:hover {
+  box-shadow: var(--shadow-md), var(--glow-header);
+}
+
+body.glow-disabled .header {
+  box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.header-logo {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: flex-start;
+}
+
+.header-text h1 {
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl); /* 40px = 5u – anchors h1 to baseline grid */
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.header-text .subtitle {
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.refresh-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.refresh-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-success);
+  border-radius: 50%;
+  /* No pulse animation - too AI-ish */
+}
+
+/* Navigation buttons moved to sidebar - see sidebar.css */

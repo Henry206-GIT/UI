@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campaign Monitor Dashboard - E-Mail Kampagnen Überwachung in Echtzeit">
+    <meta name="theme-color" content="#0066CC">
+    <title>Campaign Monitor - E-Mail Automatisierung</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+    <!-- Theme Injection -->
+    {% if theme_config and theme_config.custom_colors %}
+    <style id="customThemeStyles">
+    :root {
+      {% for variable, value in theme_config.custom_colors.items() %}
+      {{ variable }}: {{ value }};
+      {% endfor %}
+    }
+    </style>
+    {% endif %}
+
+    {% if theme_config and theme_config.mode == 'light' %}
+    <script>document.body.classList.add('theme-light');</script>
+    {% elif theme_config and theme_config.mode == 'dark' %}
+    <script>document.body.classList.add('theme-dark');</script>
+    {% endif %}
+</head>
+<body>
+    <!-- SVG Icon Sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M18 17V9"/>
+            <path d="M13 17V5"/>
+            <path d="M8 17v-3"/>
+        </symbol>
+        <symbol id="icon-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </symbol>
+        <symbol id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M10 15V9"/>
+            <path d="M14 15V9"/>
+        </symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 2-7 20-4-9-9-4Z"/>
+            <path d="M22 2 11 13"/>
+        </symbol>
+        <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+        </symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4"/>
+            <path d="M12 16h.01"/>
+        </symbol>
+        <symbol id="icon-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 22h14"/>
+            <path d="M5 2h14"/>
+            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+        </symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+        </symbol>
+        <symbol id="icon-pause-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="10" y1="15" x2="10" y2="9"/>
+            <line x1="14" y1="15" x2="14" y2="9"/>
+        </symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+        </symbol>
+        <symbol id="icon-mail-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            <circle cx="19" cy="17" r="3" fill="currentColor"/>
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v6m0 6v6"/>
+            <path d="m4.2 4.2 4.2 4.2m7.2 0 4.2-4.2M4.2 19.8l4.2-4.2m7.2 4.2 4.2 4.2"/>
+        </symbol>
+        <symbol id="icon-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m15 9-6 6"/>
+            <path d="m9 9 6 6"/>
+        </symbol>
+        <symbol id="icon-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </symbol>
+        <symbol id="icon-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+        </symbol>
+    </svg>
+
+    <!-- Grid Debug Overlay (pointer-events: none – never blocks interaction) -->
+    <div id="gridOverlay" class="grid-debug-overlay" aria-hidden="true">
+        <div id="gridDebugCols" class="grid-debug-cols"></div>
+        <div id="gridDebugRows" class="grid-debug-rows"></div>
+        <div id="gridDebugVerts" class="grid-debug-verts"></div>
+    </div>
+
+    <!-- Grid Debug Floating Panel (appears when grid is ON) -->
+    <div id="gridDebugPanel" class="grid-debug-panel" role="toolbar" aria-label="Grid Debug Einstellungen">
+
+        <!-- Mode label -->
+        <span class="grid-snap-stats" id="gridModeLabel" style="min-width:28px; text-align:center;">8px</span>
+
+        <div class="grid-panel-sep"></div>
+
+        <!-- Density modes – each has its own colour when active -->
+        <button class="grid-mode-btn" data-grid-px="4"  onclick="setGridMode(4)"  title="4px Sub-Grid (0.5u)">4</button>
+        <button class="grid-mode-btn is-active" data-grid-px="8"  onclick="setGridMode(8)"  title="8px Baseline (1u)">8</button>
+        <button class="grid-mode-btn" data-grid-px="16" onclick="setGridMode(16)" title="16px Grid (2u)">16</button>
+        <button class="grid-mode-btn" data-grid-px="24" onclick="setGridMode(24)" title="24px Grid (3u)">24</button>
+        <button class="grid-mode-btn" data-grid-px="32" onclick="setGridMode(32)" title="32px Grid (4u)">32</button>
+
+        <div class="grid-panel-sep"></div>
+
+        <!-- Snap-Check: scans live DOM elements & colour-codes alignment -->
+        <button
+            class="grid-mode-btn"
+            id="snapCheckBtn"
+            onclick="toggleSnapCheck()"
+            title="Echtzeit-Ausrichtungsprüfung: grün=on-grid · orange=1-3px off · rot=4px+ off">
+            ⬡ Snap
+        </button>
+
+        <!-- Stats readout: updated by JS after each snap scan -->
+        <span class="grid-snap-stats" id="gridSnapStats" title="on-grid · warn · err"></span>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header" role="banner">
+            <div class="header-content">
+                <h1>
+                    <img src="{{ url_for('static', filename='freigestellt.png') }}" alt="Logo" class="header-logo">
+                    Campaign Monitor
+                </h1>
+                <p class="subtitle">Multi-Campaign E-Mail Automatisierung</p>
+            </div>
+            <div class="header-controls">
+                <div class="refresh-indicator" id="refreshIndicator" role="status" aria-live="polite" aria-label="Auto-Refresh Status" data-tooltip="Daten werden automatisch alle 5 Sekunden aktualisiert">
+                    <span class="refresh-dot" aria-hidden="true"></span>
+                    <span>Auto-Refresh aktiv</span>
+                </div>
+                <!-- Grid Debug Toggle (Step 5: 8pt Grid Visualizer) -->
+                <button
+                    id="gridDebugBtn"
+                    class="grid-debug-btn"
+                    onclick="toggleGridDebug()"
+                    aria-label="8pt Grid Debug Overlay ein-/ausblenden"
+                    aria-pressed="false"
+                    data-tooltip="Grid Debug: Zeigt 8pt Baseline-Raster (rot) und Spalten-Grid (blau) als Overlay – zum Prüfen der Ausrichtung">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-grid"/></svg>
+                    <span>Grid</span>
+                </button>
+                <button
+                    id="farbenBtn"
+                    class="farben-btn"
+                    onclick="openFarbenModal()"
+                    aria-label="Farben anpassen"
+                    data-tooltip="Themes wechseln und Farben anpassen">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-palette"/></svg>
+                    <span>Farben</span>
+                </button>
+                <button class="settings-button" onclick="openSettings()" aria-label="Einstellungen" data-tooltip="Einstellungen öffnen - Scheduler steuern, Timer konfigurieren, Kampagnen hinzufügen">
+                    <svg class="icon"><use href="#icon-settings"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scheduler Warnung -->
+        <div class="scheduler-warning hidden" id="schedulerWarning" role="alert">
+            <svg class="icon icon-warning">
+                <use href="#icon-alert"/>
+            </svg>
+            <div class="warning-content">
+                <strong>⚠️ Scheduler gestoppt</strong>
+                <p>Es gibt aktive Kampagnen, aber der Scheduler ist gestoppt. <strong>Keine E-Mails werden versendet!</strong></p>
+            </div>
+            <button class="warning-action" onclick="startSchedulerFromWarning()" data-tooltip="Scheduler sofort starten - automatischer E-Mail-Versand wird aktiviert">
+                Scheduler jetzt starten
+            </button>
+        </div>
+
+        <!-- Statistiken Dashboard -->
+        <section class="stats-grid" id="statsGrid" role="region" aria-label="Kampagnen Statistiken">
+            <!-- Obere Zeile: Fokus -->
+            <article class="stat-card stat-success" role="article" data-tooltip="Anzahl der Kampagnen, die aktuell aktiv sind und E-Mails versenden">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-activity"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Aktive Kampagnen</div>
+                    <div class="stat-value" id="activeCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-warning" role="article" data-tooltip="Kampagnen, die manuell durch den Benutzer pausiert wurden">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-pause"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Manuell pausiert</div>
+                    <div class="stat-value" id="manualPausedCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-danger" role="article" data-tooltip="Kampagnen, die automatisch pausiert wurden (z.B. durch E-Mail-Antworten oder Fehler)">
+                <svg class="stat-icon" id="autoPausedIcon" aria-hidden="true"><use href="#icon-mail-alert"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Auto-pausiert</div>
+                    <div class="stat-value" id="autoPausedCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <!-- Untere Zeile: Details -->
+            <article class="stat-card" role="article" data-tooltip="Gesamtanzahl aller Kampagnen im System">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-chart"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Gesamte Kampagnen</div>
+                    <div class="stat-value" id="totalCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article" data-tooltip="Anzahl der bereits versendeten E-Mails über alle Kampagnen">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-send"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">E-Mails gesendet</div>
+                    <div class="stat-value" id="totalSent" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article" data-tooltip="Anzahl der noch zu versendenden E-Mails über alle Kampagnen">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-hourglass"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Noch zu senden</div>
+                    <div class="stat-value" id="totalRemaining" aria-live="polite">-</div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Kampagnen Liste -->
+        <main class="campaigns-section" role="main">
+            <h2 class="section-title">Kampagnen Übersicht</h2>
+
+            <!-- Search Bar -->
+            <div class="search-container" role="search">
+                <input
+                    type="text"
+                    id="campaignSearch"
+                    class="search-input"
+                    placeholder="Kampagnen durchsuchen..."
+                    aria-label="Kampagnen durchsuchen"
+                    autocomplete="off"
+                    data-tooltip="Durchsuche alle Kampagnen nach Namen oder Nummer">
+                <button
+                    id="clearSearchBtn"
+                    class="search-clear-btn"
+                    aria-label="Suche löschen"
+                    style="display: none;"
+                    data-tooltip="Suche zurücksetzen und alle Kampagnen anzeigen">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="campaignsList" class="campaigns-list" role="region" aria-label="Kampagnen Liste" aria-live="polite">
+                <!-- Kampagnen werden hier dynamisch eingefügt -->
+                <div class="loading" role="status" aria-label="Laden">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p>Lade Kampagnen...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer" role="contentinfo">
+            <p data-tooltip="Zeitstempel der letzten Datenaktualisierung vom Server">Letzte Aktualisierung: <time id="lastUpdate" datetime="">-</time></p>
+            <p class="footer-note" data-tooltip="Das Dashboard lädt automatisch neue Daten ohne Seitenneuladen">Daten werden alle 5 Sekunden automatisch aktualisiert</p>
+        </footer>
+    </div>
+
+    <!-- Application JavaScript (ES6 Modules) -->
+    <script type="module" src="/static/js/main.js"></script>
+
+    <!-- Grid Debug Tool (IIFE - self-contained) -->
+    <script src="/static/js/tools/gridDebug.js"></script>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="closeSettings()"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>Einstellungen & Steuerung</h2>
+                <button class="modal-close" onclick="closeSettings()" aria-label="Schließen">×</button>
+            </header>
+            <div class="modal-body">
+                <!-- Section 1: Scheduler-Steuerung -->
+                <section class="settings-section">
+                    <h3>Scheduler</h3>
+                    <div class="status-display" data-tooltip="Aktueller Status des Schedulers - läuft oder gestoppt">
+                        <span>Status:</span>
+                        <span id="schedulerStatusText">Lädt...</span>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="startScheduler()" data-tooltip="Scheduler starten - automatischer E-Mail-Versand und Response-Checks werden aktiviert">Starten</button>
+                        <button class="btn-secondary" onclick="stopScheduler()" data-tooltip="Scheduler stoppen - alle automatischen Prozesse werden pausiert">Stoppen</button>
+                    </div>
+                    <div id="jobsInfo" class="jobs-info"></div>
+                </section>
+
+                <!-- Section 2: Manuelle Aktionen -->
+                <section class="settings-section">
+                    <h3>Manuelle Aktionen</h3>
+                    <button class="btn-action" onclick="manualResponseCheck()" data-tooltip="E-Mail-Postfach manuell auf Antworten überprüfen - pausiert Kampagnen bei Antworten">
+                        <svg class="icon"><use href="#icon-mail"/></svg>
+                        Response-Check durchführen
+                    </button>
+                    <button class="btn-action" onclick="manualEmailSend()" data-tooltip="E-Mail-Versand manuell auslösen - versendet alle fälligen E-Mails sofort">
+                        <svg class="icon"><use href="#icon-send"/></svg>
+                        E-Mails jetzt senden
+                    </button>
+                </section>
+
+                <!-- Section 3: Timer-Konfiguration -->
+                <section class="settings-section">
+                    <h3>Timer-Konfiguration</h3>
+                    <form id="configForm" onsubmit="saveConfig(event)">
+                        <div class="form-group">
+                            <label data-tooltip="Wartezeit zwischen zwei E-Mails der gleichen Kampagne - Standard: 3 Tage">Wartezeit zwischen E-Mails:</label>
+                            <div class="wait-time-inputs">
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitDays" min="0" value="3" data-tooltip="Tage">
+                                    <span class="wait-time-unit">Tage</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitHours" min="0" max="23" value="0" data-tooltip="Stunden">
+                                    <span class="wait-time-unit">Std</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitMinutes" min="0" max="59" value="0" data-tooltip="Minuten">
+                                    <span class="wait-time-unit">Min</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitSeconds" min="0" max="59" value="0" data-tooltip="Sekunden">
+                                    <span class="wait-time-unit">Sek</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="checkInterval" data-tooltip="Wie oft das E-Mail-Postfach auf Antworten überprüft wird - Standard: 5 Minuten">Response-Check Intervall (Min):</label>
+                            <input type="number" id="checkInterval" name="EMAIL_CHECK_INTERVAL_MINUTES" min="1" required data-tooltip="Intervall in Minuten für automatische Response-Checks">
+                        </div>
+                        <div class="form-group">
+                            <label for="sendInterval" data-tooltip="Wie oft der E-Mail-Versand-Prozess läuft - Standard: 60 Minuten">E-Mail-Versand Intervall (Min):</label>
+                            <input type="number" id="sendInterval" name="EMAIL_SEND_INTERVAL_MINUTES" min="1" required data-tooltip="Intervall in Minuten zwischen automatischen E-Mail-Versand-Durchläufen">
+                        </div>
+                        <button type="submit" class="btn-primary" data-tooltip="Konfiguration speichern - bei Änderung der Intervalle wird der Scheduler automatisch neu gestartet">Speichern</button>
+                    </form>
+                </section>
+
+                <!-- Section 4: Kampagne hinzufügen -->
+                <section class="settings-section">
+                    <h3>Neue Kampagne</h3>
+                    <form id="addCampaignForm" onsubmit="addCampaign(event)">
+                        <div class="form-group">
+                            <label for="csvFile" data-tooltip="Pfad zur CSV-Datei mit E-Mail-Adressen für die neue Kampagne">CSV-Datei Pfad:</label>
+                            <input type="text" id="csvFile" name="csv_file" placeholder="email_campaign_5.csv" required data-tooltip="Relativer oder absoluter Pfad zur CSV-Datei">
+                        </div>
+                        <button type="submit" class="btn-primary" data-tooltip="Neue Kampagne erstellen - Status wird auf 'nicht gestartet' gesetzt">Hinzufügen</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Farben Modal -->
+    <div id="farbenModal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="closeFarbenModal()"></div>
+        <div class="modal-content" style="max-width: 900px;">
+            <header class="modal-header">
+                <h2>Farben & Themes</h2>
+                <button class="modal-close" onclick="closeFarbenModal()" aria-label="Schließen">&times;</button>
+            </header>
+            <div class="modal-body">
+                <!-- Section 1: Dark Mode Toggle -->
+                <section class="settings-section">
+                    <h3>Modus</h3>
+                    <div class="theme-mode-toggle">
+                        <button class="mode-btn" data-mode="auto" onclick="setThemeMode('auto')">Auto</button>
+                        <button class="mode-btn" data-mode="light" onclick="setThemeMode('light')">Light</button>
+                        <button class="mode-btn" data-mode="dark" onclick="setThemeMode('dark')">Dark</button>
+                    </div>
+                </section>
+
+                <!-- Section 2: Theme Presets -->
+                <section class="settings-section">
+                    <h3>Theme Presets</h3>
+                    <div class="theme-presets-grid">
+                        <div class="preset-card" data-preset="default" onclick="selectPreset('default')">
+                            <div class="preset-name">Default</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#2563eb" title="Primary"></span>
+                                <span class="color-dot" style="background:#14b8a6" title="Success"></span>
+                                <span class="color-dot" style="background:#f59e0b" title="Warning"></span>
+                                <span class="color-dot" style="background:#991b1b" title="Danger"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="ocean" onclick="selectPreset('ocean')">
+                            <div class="preset-name">Ocean</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#0891b2"></span>
+                                <span class="color-dot" style="background:#06b6d4"></span>
+                                <span class="color-dot" style="background:#22d3ee"></span>
+                                <span class="color-dot" style="background:#0e7490"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="forest" onclick="selectPreset('forest')">
+                            <div class="preset-name">Forest</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#16a34a"></span>
+                                <span class="color-dot" style="background:#10b981"></span>
+                                <span class="color-dot" style="background:#84cc16"></span>
+                                <span class="color-dot" style="background:#ca8a04"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="sunset" onclick="selectPreset('sunset')">
+                            <div class="preset-name">Sunset</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#dc2626"></span>
+                                <span class="color-dot" style="background:#f59e0b"></span>
+                                <span class="color-dot" style="background:#ea580c"></span>
+                                <span class="color-dot" style="background:#dc2626"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="purple" onclick="selectPreset('purple')">
+                            <div class="preset-name">Purple</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#7c3aed"></span>
+                                <span class="color-dot" style="background:#8b5cf6"></span>
+                                <span class="color-dot" style="background:#a78bfa"></span>
+                                <span class="color-dot" style="background:#9333ea"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="custom" onclick="selectCustom()">
+                            <div class="preset-name">Custom</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:var(--color-primary)"></span>
+                                <span class="color-dot" style="background:var(--color-success)"></span>
+                                <span class="color-dot" style="background:var(--color-warning)"></span>
+                                <span class="color-dot" style="background:var(--color-danger)"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Custom Colors (Collapsible) -->
+                <section class="settings-section" id="customColorsSection" style="display:none;">
+                    <h3>Custom Farben</h3>
+                    <div class="color-pickers-grid">
+                        <div class="color-picker-group">
+                            <label>Primary:</label>
+                            <input type="color" id="color-primary" value="#2563eb" onchange="updateColor('--color-primary', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Success:</label>
+                            <input type="color" id="color-success" value="#14b8a6" onchange="updateColor('--color-success', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Warning:</label>
+                            <input type="color" id="color-warning" value="#f59e0b" onchange="updateColor('--color-warning', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Danger:</label>
+                            <input type="color" id="color-danger" value="#991b1b" onchange="updateColor('--color-danger', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Page BG:</label>
+                            <input type="color" id="bg-page" value="#f8fafc" onchange="updateColor('--bg-page', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Card BG:</label>
+                            <input type="color" id="bg-card" value="#ffffff" onchange="updateColor('--bg-card', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Text Primary:</label>
+                            <input type="color" id="text-primary" value="#1e293b" onchange="updateColor('--text-primary', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Text Secondary:</label>
+                            <input type="color" id="text-secondary" value="#64748b" onchange="updateColor('--text-secondary', this.value)">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Actions -->
+                <div style="display:flex;gap:var(--space-4);justify-content:flex-end;padding-top:var(--space-4);">
+                    <button class="btn-secondary" onclick="resetTheme()">Zurücksetzen</button>
+                    <button class="btn-primary" onclick="saveTheme()">Speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto Grid Snap System -->
+    <script src="/static/auto_grid_snap.js"></script>
+
+</body>
+</html>

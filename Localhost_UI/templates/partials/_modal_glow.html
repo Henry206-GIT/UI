@@ -1,0 +1,259 @@
+<!-- Glow Settings Modal -->
+<div id="glowModal" class="modal" style="display:none;">
+    <div class="modal-backdrop" onclick="closeGlowModal()"></div>
+    <div class="modal-content" style="max-width:640px;">
+        <header class="modal-header">
+            <h2>Glow Einstellungen</h2>
+            <button class="modal-close" onclick="closeGlowModal()" aria-label="Schließen">&times;</button>
+        </header>
+        <div class="modal-body">
+
+            <!-- Global Toggle -->
+            <section class="settings-section">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                        <h3 style="margin:0 0 var(--space-1);">Glow-Effekte</h3>
+                        <p style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Aktive Kampagnen erhalten einen farbigen Schein</p>
+                    </div>
+                    <label class="glow-toggle-switch" title="Alle Glow-Effekte ein-/ausschalten">
+                        <input type="checkbox" id="glow-global-enabled" checked
+                            onchange="onGlobalToggle(this.checked)">
+                        <span class="glow-toggle-track"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Per-Status Sections -->
+            <div id="glow-status-sections">
+
+                <!-- AKTIV -->
+                <section class="settings-section glow-status-block">
+                    <div class="glow-status-header">
+                        <span class="glow-status-dot" style="background:var(--color-success);box-shadow:0 0 6px var(--color-success);"></span>
+                        <h3 style="margin:0;">Aktive Kampagnen</h3>
+                        <div id="glow-active-preview" class="glow-preview-card" style="border-color:var(--color-success);"></div>
+                    </div>
+                    <div class="glow-controls-grid">
+                        <div class="glow-row">
+                            <label class="glow-label">Farbe</label>
+                            <div style="display:flex;align-items:center;gap:var(--space-3);">
+                                <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-secondary);cursor:pointer;">
+                                    <input type="checkbox" id="glow-active-use-theme" checked
+                                        onchange="onStatusField('active','useThemeColor',this.checked)">
+                                    Theme-Farbe
+                                </label>
+                                <div id="glow-active-color-wrap" style="opacity:0.4;">
+                                    <input type="color" id="glow-active-color" value="#14b8a6"
+                                        oninput="onStatusField('active','color',this.value)"
+                                        style="width:40px;height:32px;border:none;cursor:pointer;background:none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Intensität</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="0" max="100" value="35" id="glow-active-intensity"
+                                    oninput="onStatusField('active','intensity',this.value)"
+                                    style="accent-color:var(--color-success);">
+                                <span id="glow-active-intensity-label" class="glow-slider-val">35%</span>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Blur-Radius</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="4" max="48" value="18" id="glow-active-blur"
+                                    oninput="onStatusField('active','blur',this.value)"
+                                    style="accent-color:var(--color-success);">
+                                <span id="glow-active-blur-label" class="glow-slider-val">18px</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AUTO-PAUSIERT -->
+                <section class="settings-section glow-status-block">
+                    <div class="glow-status-header">
+                        <span class="glow-status-dot" style="background:var(--color-danger);box-shadow:0 0 6px var(--color-danger);"></span>
+                        <h3 style="margin:0;">Auto-Pausierte Kampagnen</h3>
+                        <div id="glow-auto-preview" class="glow-preview-card" style="border-color:var(--color-danger);"></div>
+                    </div>
+                    <div class="glow-controls-grid">
+                        <div class="glow-row">
+                            <label class="glow-label">Farbe</label>
+                            <div style="display:flex;align-items:center;gap:var(--space-3);">
+                                <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-secondary);cursor:pointer;">
+                                    <input type="checkbox" id="glow-auto-use-theme" checked
+                                        onchange="onStatusField('paused_auto','useThemeColor',this.checked)">
+                                    Theme-Farbe
+                                </label>
+                                <div id="glow-auto-color-wrap" style="opacity:0.4;">
+                                    <input type="color" id="glow-auto-color" value="#dc2626"
+                                        oninput="onStatusField('paused_auto','color',this.value)"
+                                        style="width:40px;height:32px;border:none;cursor:pointer;background:none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Intensität</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="0" max="100" value="35" id="glow-auto-intensity"
+                                    oninput="onStatusField('paused_auto','intensity',this.value)"
+                                    style="accent-color:var(--color-danger);">
+                                <span id="glow-auto-intensity-label" class="glow-slider-val">35%</span>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Blur-Radius</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="4" max="48" value="18" id="glow-auto-blur"
+                                    oninput="onStatusField('paused_auto','blur',this.value)"
+                                    style="accent-color:var(--color-danger);">
+                                <span id="glow-auto-blur-label" class="glow-slider-val">18px</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MANUELL PAUSIERT -->
+                <section class="settings-section glow-status-block">
+                    <div class="glow-status-header">
+                        <span class="glow-status-dot" style="background:var(--color-warning);box-shadow:0 0 6px var(--color-warning);"></span>
+                        <h3 style="margin:0;">Manuell Pausierte Kampagnen</h3>
+                        <div id="glow-manual-preview" class="glow-preview-card" style="border-color:var(--color-warning);"></div>
+                    </div>
+                    <div class="glow-controls-grid">
+                        <div class="glow-row">
+                            <label class="glow-label">Farbe</label>
+                            <div style="display:flex;align-items:center;gap:var(--space-3);">
+                                <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-secondary);cursor:pointer;">
+                                    <input type="checkbox" id="glow-manual-use-theme" checked
+                                        onchange="onStatusField('paused_manual','useThemeColor',this.checked)">
+                                    Theme-Farbe
+                                </label>
+                                <div id="glow-manual-color-wrap" style="opacity:0.4;">
+                                    <input type="color" id="glow-manual-color" value="#f59e0b"
+                                        oninput="onStatusField('paused_manual','color',this.value)"
+                                        style="width:40px;height:32px;border:none;cursor:pointer;background:none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Intensität</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="0" max="100" value="28" id="glow-manual-intensity"
+                                    oninput="onStatusField('paused_manual','intensity',this.value)"
+                                    style="accent-color:var(--color-warning);">
+                                <span id="glow-manual-intensity-label" class="glow-slider-val">28%</span>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Blur-Radius</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="4" max="48" value="16" id="glow-manual-blur"
+                                    oninput="onStatusField('paused_manual','blur',this.value)"
+                                    style="accent-color:var(--color-warning);">
+                                <span id="glow-manual-blur-label" class="glow-slider-val">16px</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- UI CARDS (neutrale Stat-Cards) -->
+                <section class="settings-section glow-status-block">
+                    <div class="glow-status-header">
+                        <span class="glow-status-dot" style="background:var(--color-primary);box-shadow:0 0 6px var(--color-primary);"></span>
+                        <h3 style="margin:0;">UI-Boxen (Stat-Cards)</h3>
+                        <div id="glow-ui-preview" class="glow-preview-card" style="border-color:var(--color-primary);"></div>
+                    </div>
+                    <div class="glow-controls-grid">
+                        <div class="glow-row">
+                            <label class="glow-label">Farbe</label>
+                            <div style="display:flex;align-items:center;gap:var(--space-3);">
+                                <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-secondary);cursor:pointer;">
+                                    <input type="checkbox" id="glow-ui-use-theme" checked
+                                        onchange="onStatusField('ui_cards','useThemeColor',this.checked)">
+                                    Theme-Farbe
+                                </label>
+                                <div id="glow-ui-color-wrap" style="opacity:0.4;">
+                                    <input type="color" id="glow-ui-color" value="#2563eb"
+                                        oninput="onStatusField('ui_cards','color',this.value)"
+                                        style="width:40px;height:32px;border:none;cursor:pointer;background:none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Intensität</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="0" max="100" value="18" id="glow-ui-intensity"
+                                    oninput="onStatusField('ui_cards','intensity',this.value)"
+                                    style="accent-color:var(--color-primary);">
+                                <span id="glow-ui-intensity-label" class="glow-slider-val">18%</span>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Blur-Radius</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="4" max="48" value="20" id="glow-ui-blur"
+                                    oninput="onStatusField('ui_cards','blur',this.value)"
+                                    style="accent-color:var(--color-primary);">
+                                <span id="glow-ui-blur-label" class="glow-slider-val">20px</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HEADER -->
+                <section class="settings-section glow-status-block">
+                    <div class="glow-status-header">
+                        <span class="glow-status-dot" style="background:var(--color-primary);box-shadow:0 0 6px var(--color-primary);"></span>
+                        <h3 style="margin:0;">Header-Box</h3>
+                        <div id="glow-header-preview" class="glow-preview-card" style="border-color:var(--color-primary);"></div>
+                    </div>
+                    <div class="glow-controls-grid">
+                        <div class="glow-row">
+                            <label class="glow-label">Farbe</label>
+                            <div style="display:flex;align-items:center;gap:var(--space-3);">
+                                <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-secondary);cursor:pointer;">
+                                    <input type="checkbox" id="glow-header-use-theme" checked
+                                        onchange="onStatusField('header','useThemeColor',this.checked)">
+                                    Theme-Farbe
+                                </label>
+                                <div id="glow-header-color-wrap" style="opacity:0.4;">
+                                    <input type="color" id="glow-header-color" value="#2563eb"
+                                        oninput="onStatusField('header','color',this.value)"
+                                        style="width:40px;height:32px;border:none;cursor:pointer;background:none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Intensität</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="0" max="100" value="15" id="glow-header-intensity"
+                                    oninput="onStatusField('header','intensity',this.value)"
+                                    style="accent-color:var(--color-primary);">
+                                <span id="glow-header-intensity-label" class="glow-slider-val">15%</span>
+                            </div>
+                        </div>
+                        <div class="glow-row">
+                            <label class="glow-label">Blur-Radius</label>
+                            <div class="glow-slider-wrap">
+                                <input type="range" min="4" max="48" value="28" id="glow-header-blur"
+                                    oninput="onStatusField('header','blur',this.value)"
+                                    style="accent-color:var(--color-primary);">
+                                <span id="glow-header-blur-label" class="glow-slider-val">28px</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div><!-- /glow-status-sections -->
+
+            <!-- Actions -->
+            <div style="display:flex;gap:var(--space-4);justify-content:flex-end;padding-top:var(--space-4);">
+                <button class="btn-secondary" onclick="resetGlowConfig()">Zurücksetzen</button>
+                <button class="btn-primary" onclick="saveGlowConfig()">Speichern</button>
+            </div>
+
+        </div>
+    </div>
+</div>

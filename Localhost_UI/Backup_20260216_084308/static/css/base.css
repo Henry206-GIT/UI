@@ -1,0 +1,69 @@
+/* ===== Reset ===== */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  line-height: var(--lh-base); /* 24px = 3u, anchors baseline grid */
+  min-height: 100vh;
+}
+
+/* ===== Icons ===== */
+.icon {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.icon-sm { width: 1rem; height: 1rem; }
+.icon-lg { width: 1.5rem; height: 1.5rem; }
+.icon-xl { width: 2rem; height: 2rem; }
+
+/* ===== Layout ===== */
+.container {
+  width: 100%;                      /* Full width - sidebar geht bis zum Rand */
+  margin: 0;
+  padding: 0;                       /* Kein padding - Sidebar + Content managen ihr eigenes */
+  display: flex;                    /* Changed from grid to flex for sidebar layout */
+  flex-direction: row;              /* Side-by-side: sidebar + main content */
+  gap: 0;                           /* Kein gap - Sidebar border trennt visuell */
+  min-height: 100vh;                /* Full viewport height */
+}
+
+/* Wrapper for main content column (everything except sidebar) */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  flex: 1;                          /* Fill remaining space */
+  padding: var(--space-6);          /* Padding hier statt am Container */
+  max-width: 1440px;                /* Limit content width (1440 - 80 sidebar = ~1360 content) */
+  margin: 0 auto;                   /* Zentriere content, aber Sidebar bleibt links */
+  width: 100%;
+}
+
+/* Mobile: Stack sidebar above content */
+@media (max-width: 640px) {
+  .container {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .main-content {
+    padding: var(--space-4);
+    max-width: 100%;
+  }
+}

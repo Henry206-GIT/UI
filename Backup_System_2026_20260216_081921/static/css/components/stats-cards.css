@@ -1,0 +1,97 @@
+/* ===== Stats Grid - Clean and direct ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: none; /* REMOVED: 2px border adds 4px to outer box (off-grid) */
+  outline: 2px solid var(--border-default); /* Visual border, ZERO layout impact */
+  outline-offset: -2px; /* Inset outline to simulate border */
+  border-radius: var(--radius-md);
+  padding: 20px; /* 5u */
+  box-shadow: var(--shadow-sm), var(--glow-ui);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px; /* 4u */
+  transition: outline-color var(--transition-normal), box-shadow var(--transition-normal);
+  min-height: 96px; /* FORCE: 12u (12×8px) — outer box now equals inner content */
+  box-sizing: border-box;
+}
+
+.stat-card:hover {
+  outline-color: var(--border-strong);
+}
+
+.stat-card.stat-success {
+  box-shadow: inset 4px 0 0 var(--color-success), var(--shadow-sm), var(--glow-success);
+  background: var(--bg-card);
+}
+
+.stat-card.stat-warning {
+  box-shadow: inset 4px 0 0 var(--color-warning), var(--shadow-sm), var(--glow-warning);
+  background: var(--bg-card);
+}
+
+.stat-card.stat-danger {
+  box-shadow: inset 4px 0 0 var(--color-danger), var(--shadow-sm), var(--glow-danger);
+  background: var(--bg-card);
+}
+
+/* ===== Glow disabled ===== */
+body.glow-disabled .stat-card {
+  box-shadow: var(--shadow-sm);
+}
+body.glow-disabled .stat-card.stat-success {
+  box-shadow: inset 4px 0 0 var(--color-success), var(--shadow-sm);
+}
+body.glow-disabled .stat-card.stat-warning {
+  box-shadow: inset 4px 0 0 var(--color-warning), var(--shadow-sm);
+}
+body.glow-disabled .stat-card.stat-danger {
+  box-shadow: inset 4px 0 0 var(--color-danger), var(--shadow-sm);
+}
+
+.stat-icon {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.stat-card.stat-success .stat-icon {
+  color: var(--color-success);
+}
+
+.stat-card.stat-warning .stat-icon {
+  color: var(--color-warning);
+}
+
+.stat-card.stat-danger .stat-icon {
+  color: var(--color-danger);
+}
+
+.stat-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs); /* 16px = 2u */
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-2); /* 8px = 1u */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-size: var(--text-2xl);
+  line-height: var(--lh-2xl); /* 32px = 4u */
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}

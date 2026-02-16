@@ -1,0 +1,13 @@
+        <!-- Scheduler Warnung -->
+        <div class="scheduler-warning hidden" id="schedulerWarning" role="alert">
+            <svg class="icon icon-warning">
+                <use href="#icon-alert"/>
+            </svg>
+            <div class="warning-content">
+                <strong>⚠️ Scheduler gestoppt</strong>
+                <p>Es gibt aktive Kampagnen, aber der Scheduler ist gestoppt. <strong>Keine E-Mails werden versendet!</strong></p>
+            </div>
+            <button class="warning-action" onclick="startSchedulerFromWarning()" data-tooltip="Scheduler sofort starten - automatischer E-Mail-Versand wird aktiviert">
+                Scheduler jetzt starten
+            </button>
+        </div>

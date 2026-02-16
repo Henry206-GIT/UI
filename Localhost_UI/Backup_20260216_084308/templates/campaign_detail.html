@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kampagne Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/campaign_detail.css') }}">
+
+    <!-- Theme Injection -->
+    {% if theme_config and theme_config.custom_colors %}
+    <style id="customThemeStyles">
+    :root {
+      {% for variable, value in theme_config.custom_colors.items() %}
+      {{ variable }}: {{ value }};
+      {% endfor %}
+    }
+    </style>
+    {% endif %}
+
+    {% if theme_config and theme_config.mode == 'light' %}
+    <script>document.body.classList.add('theme-light');</script>
+    {% elif theme_config and theme_config.mode == 'dark' %}
+    <script>document.body.classList.add('theme-dark');</script>
+    {% endif %}
+</head>
+<body>
+    {% include "partials/_svg_icons.html" %}
+
+    <main class="detail-page" id="detail-main">
+        <div class="detail-loading">Lade Kampagnendaten...</div>
+    </main>
+
+    <!-- Campaign Detail JavaScript Module -->
+    <script>
+        // Pass campaign ID from Flask to JavaScript
+        window.CAMPAIGN_ID = {{ campaign_id }};
+    </script>
+    <script type="module" src="{{ url_for('static', filename='js/pages/campaign_detail.js') }}"></script>
+</body>
+</html>

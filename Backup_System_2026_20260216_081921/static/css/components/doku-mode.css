@@ -1,0 +1,278 @@
+/*
+ * ========================================
+ * Doku-Mode: Global Dashboard Documentation Inspector
+ * ========================================
+ *
+ * A global inspection mode that:
+ * - Freezes all UI interactions when active
+ * - Shows hover-triggered documentation popups BELOW elements
+ * - Draws a short vertical connector line from element to popup
+ * - Color-matches popup border/header to the element's accent color
+ * - Works across entire dashboard (header, stats, campaigns, footer)
+ */
+
+/* ===========================================
+   1. Toggle Button (Header)
+   =========================================== */
+
+/* Doku Mode Toggle Button - basic styles now in sidebar.css */
+
+.doku-mode-toggle .icon {
+  transition: transform 0.15s ease-out;
+}
+
+.doku-mode-toggle.active .icon {
+  transform: rotate(15deg);
+}
+
+
+/* ===========================================
+   2. Body State: Freeze UI When Active
+   =========================================== */
+
+body.doku-mode-active {
+  cursor: help !important;
+}
+
+/* Visual hint that UI is frozen */
+body.doku-mode-active *:not(.doku-popup):not(.doku-popup *):not(.doku-mode-toggle):not(.doku-mode-toggle *) {
+  user-select: none !important;
+}
+
+/* Dim buttons/links slightly to signal they're inactive */
+body.doku-mode-active button:not(.doku-mode-toggle),
+body.doku-mode-active a {
+  opacity: 0.85;
+  cursor: help !important;
+}
+
+
+/* ===========================================
+   3. Element Hover Highlight
+   =========================================== */
+
+.doku-inspectable {
+  position: relative;
+  transition: outline 0.12s ease-out, background-color 0.12s ease-out;
+}
+
+.doku-inspectable.doku-hovered {
+  outline: 2px solid var(--doku-accent, var(--color-primary));
+  outline-offset: 2px;
+  background-color: color-mix(in srgb, var(--doku-accent, var(--color-primary)) 6%, transparent) !important;
+  z-index: 9998;
+}
+
+
+/* ===========================================
+   4. Documentation Popup
+   =========================================== */
+
+.doku-popup {
+  position: fixed;
+  display: block; /* always block for measurement, visibility controlled by opacity */
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-elevated); /* fallback, will be overridden by JS */
+  border: 2px solid var(--doku-accent, var(--color-primary));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden; /* hidden by default but still takes up space for measurement */
+}
+
+.doku-popup.visible {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+/* Popup Header */
+.doku-popup-header {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  background: var(--bg-elevated); /* fallback, will be overridden by JS */
+  border-bottom: 1px solid var(--doku-accent, var(--color-primary));
+}
+
+.doku-popup-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--doku-accent, var(--color-primary));
+}
+
+.doku-popup-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* Popup Body */
+.doku-popup-body {
+  padding: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  background: var(--bg-elevated); /* fallback, will be overridden by JS */
+}
+
+.doku-popup-body p {
+  margin: 0 0 0.75rem 0;
+}
+
+.doku-popup-body p:last-child {
+  margin-bottom: 0;
+}
+
+.doku-popup-body strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.doku-popup-body code {
+  font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+  font-size: 0.8125rem;
+  padding: 0.125rem 0.375rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+}
+
+
+/* ===========================================
+   5. Connector Line (SVG)
+   =========================================== */
+
+.doku-connector {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.doku-connector.visible {
+  opacity: 1;
+}
+
+.doku-connector line {
+  stroke: var(--doku-accent, var(--color-primary));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.doku-connector circle {
+  fill: var(--doku-accent, var(--color-primary));
+}
+
+
+/* ===========================================
+   6. Hint Overlay (When Mode Active but Nothing Hovered)
+   =========================================== */
+
+.doku-hint-overlay {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.875rem 1.5rem;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  z-index: 9997;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease-out;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+body.doku-mode-active .doku-hint-overlay {
+  opacity: 1;
+}
+
+body.doku-mode-active .doku-hint-overlay.hidden {
+  opacity: 0;
+}
+
+.doku-hint-overlay .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.doku-hint-arrow {
+  display: inline-block;
+  animation: doku-hint-bounce 1.8s ease-in-out infinite;
+}
+
+@keyframes doku-hint-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+
+/* ===========================================
+   7. Responsive Adjustments
+   =========================================== */
+
+@media (max-width: 768px) {
+  .doku-popup {
+    width: 300px;
+  }
+
+  .doku-hint-overlay {
+    top: 60px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .doku-popup {
+    width: calc(100vw - 24px);
+  }
+
+  .doku-mode-toggle span {
+    display: none; /* Hide text label on very small screens */
+  }
+}
+
+
+/* ===========================================
+   8. Dark Mode Enhancements
+   =========================================== */
+
+[data-theme="dark"] .doku-popup {
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .doku-popup-header {
+  background: color-mix(in srgb, var(--doku-accent, var(--color-primary)) 12%, var(--bg-elevated));
+}
+
+[data-theme="dark"] .doku-inspectable.doku-hovered {
+  background-color: color-mix(in srgb, var(--doku-accent, var(--color-primary)) 10%, transparent) !important;
+}

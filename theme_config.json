@@ -1,0 +1,217 @@
+{
+  "mode": "dark",
+  "preset": "custom",
+  "custom_colors": {
+    "--bg-card": "#252732",
+    "--bg-page": "#06080e",
+    "--bg-subtle": "#2c2f3c",
+    "--border-accent": "#8aa3ff",
+    "--border-default": "#5f5d65",
+    "--border-strong": "#454a60",
+    "--color-danger": "#f07975",
+    "--color-danger-bg": "#2d1010",
+    "--color-neutral": "#9ba5c0",
+    "--color-primary": "#8aa3ff",
+    "--color-primary-hover": "#9ebbff",
+    "--color-success": "#5fd8bc",
+    "--color-success-bg": "#0d3025",
+    "--color-warning": "#edd168",
+    "--color-warning-bg": "#2b1e08",
+    "--text-primary": "#e5e8f3",
+    "--text-secondary": "#a2a6b8",
+    "--text-tertiary": "#636878"
+  },
+  "last_updated": "2026-02-16T11:36:24.970416",
+  "world_color": {
+    "h": 228,
+    "s": 28,
+    "l": 7
+  },
+  "world_saturation": 59,
+  "format_version": "2.0",
+  "custom_colors_hsl": {
+    "--bg-card": {
+      "h": 228,
+      "s": 15,
+      "l": 17
+    },
+    "--bg-page": {
+      "h": 230,
+      "s": 37,
+      "l": 4
+    },
+    "--bg-subtle": {
+      "h": 228,
+      "s": 15.93,
+      "l": 20.3
+    },
+    "--border-accent": {
+      "h": 227,
+      "s": 100,
+      "l": 77
+    },
+    "--border-default": {
+      "h": 255,
+      "s": 4,
+      "l": 38
+    },
+    "--border-strong": {
+      "h": 228,
+      "s": 16.52,
+      "l": 32.18
+    },
+    "--color-danger": {
+      "h": 2,
+      "s": 80,
+      "l": 70
+    },
+    "--color-danger-bg": {
+      "h": 0,
+      "s": 47,
+      "l": 12
+    },
+    "--color-neutral": {
+      "h": 224,
+      "s": 23,
+      "l": 68
+    },
+    "--color-primary": {
+      "h": 227,
+      "s": 100,
+      "l": 77
+    },
+    "--color-primary-hover": {
+      "h": 222,
+      "s": 100,
+      "l": 81
+    },
+    "--color-success": {
+      "h": 166,
+      "s": 61,
+      "l": 61
+    },
+    "--color-success-bg": {
+      "h": 162,
+      "s": 56,
+      "l": 12
+    },
+    "--color-warning": {
+      "h": 47,
+      "s": 79,
+      "l": 67
+    },
+    "--color-warning-bg": {
+      "h": 37,
+      "s": 68,
+      "l": 10
+    },
+    "--text-primary": {
+      "h": 228,
+      "s": 34.809999999999995,
+      "l": 92.57
+    },
+    "--text-secondary": {
+      "h": 228,
+      "s": 13.569999999999999,
+      "l": 67.82
+    },
+    "--text-tertiary": {
+      "h": 228,
+      "s": 9.44,
+      "l": 43.07
+    }
+  },
+  "preset_reference_hsl": {
+    "--bg-card": {
+      "h": 227,
+      "s": 26,
+      "l": 14
+    },
+    "--bg-page": {
+      "h": 228,
+      "s": 28,
+      "l": 7
+    },
+    "--bg-subtle": {
+      "h": 227,
+      "s": 27,
+      "l": 20
+    },
+    "--border-accent": {
+      "h": 227,
+      "s": 100,
+      "l": 77
+    },
+    "--border-default": {
+      "h": 228,
+      "s": 29,
+      "l": 24
+    },
+    "--border-strong": {
+      "h": 228,
+      "s": 28,
+      "l": 32
+    },
+    "--color-danger": {
+      "h": 2,
+      "s": 80,
+      "l": 70
+    },
+    "--color-danger-bg": {
+      "h": 0,
+      "s": 47,
+      "l": 12
+    },
+    "--color-neutral": {
+      "h": 224,
+      "s": 23,
+      "l": 68
+    },
+    "--color-primary": {
+      "h": 227,
+      "s": 100,
+      "l": 77
+    },
+    "--color-primary-hover": {
+      "h": 222,
+      "s": 100,
+      "l": 81
+    },
+    "--color-success": {
+      "h": 166,
+      "s": 61,
+      "l": 61
+    },
+    "--color-success-bg": {
+      "h": 162,
+      "s": 56,
+      "l": 12
+    },
+    "--color-warning": {
+      "h": 47,
+      "s": 79,
+      "l": 67
+    },
+    "--color-warning-bg": {
+      "h": 37,
+      "s": 68,
+      "l": 10
+    },
+    "--text-primary": {
+      "h": 228,
+      "s": 59,
+      "l": 93
+    },
+    "--text-secondary": {
+      "h": 224,
+      "s": 23,
+      "l": 68
+    },
+    "--text-tertiary": {
+      "h": 227,
+      "s": 16,
+      "l": 43
+    }
+  },
+  "world_contrast": -1
+}

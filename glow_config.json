@@ -1,0 +1,34 @@
+{
+  "enabled": true,
+  "active": {
+    "blur": 48,
+    "color": "#14b8a6",
+    "intensity": 59,
+    "useThemeColor": true
+  },
+  "paused_auto": {
+    "blur": 48,
+    "color": "#dc2626",
+    "intensity": 59,
+    "useThemeColor": true
+  },
+  "paused_manual": {
+    "blur": 48,
+    "color": "#f59e0b",
+    "intensity": 60,
+    "useThemeColor": true
+  },
+  "ui_cards": {
+    "blur": 28,
+    "color": "#2563eb",
+    "intensity": 36,
+    "useThemeColor": true
+  },
+  "header": {
+    "blur": 28,
+    "color": "#2563eb",
+    "intensity": 39,
+    "useThemeColor": true
+  },
+  "last_updated": "2026-02-16T08:38:41.968349"
+}

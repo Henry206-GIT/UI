@@ -1,0 +1,9 @@
+jan.schellhaass@inventied.com
+
+ThisisINVENTIED505!+
+
+https://login.brevo.com
+
+
+Public Domain starten
+./cloudflared-linux-amd64 tunnel --url http://localhost:5000

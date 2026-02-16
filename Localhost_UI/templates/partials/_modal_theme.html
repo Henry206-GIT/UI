@@ -1,0 +1,280 @@
+    <!-- Farben Modal -->
+    <div id="farbenModal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="closeFarbenModal()"></div>
+        <div class="modal-content" style="max-width: 900px;">
+            <header class="modal-header">
+                <h2>Farben & Themes</h2>
+                <button class="modal-close" onclick="closeFarbenModal()" aria-label="Schließen">&times;</button>
+            </header>
+            <div class="modal-body">
+                <!-- Section 1: Dark Mode Toggle -->
+                <section class="settings-section">
+                    <h3>Modus</h3>
+                    <div class="theme-mode-toggle">
+                        <button class="mode-btn" data-mode="auto" onclick="setThemeMode('auto')">Auto</button>
+                        <button class="mode-btn" data-mode="light" onclick="setThemeMode('light')">Light</button>
+                        <button class="mode-btn" data-mode="dark" onclick="setThemeMode('dark')">Dark</button>
+                    </div>
+                </section>
+
+                <!-- Section 2: Theme Presets -->
+                <section class="settings-section">
+                    <h3>Theme Presets</h3>
+                    <div class="theme-presets-grid">
+                        <div class="preset-card" data-preset="default" onclick="selectPreset('default')">
+                            <div class="preset-name">Default</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#2563eb" title="Primary"></span>
+                                <span class="color-dot" style="background:#14b8a6" title="Success"></span>
+                                <span class="color-dot" style="background:#f59e0b" title="Warning"></span>
+                                <span class="color-dot" style="background:#991b1b" title="Danger"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="ocean" onclick="selectPreset('ocean')">
+                            <div class="preset-name">Ocean</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#0891b2"></span>
+                                <span class="color-dot" style="background:#06b6d4"></span>
+                                <span class="color-dot" style="background:#22d3ee"></span>
+                                <span class="color-dot" style="background:#0e7490"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="forest" onclick="selectPreset('forest')">
+                            <div class="preset-name">Forest</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#16a34a"></span>
+                                <span class="color-dot" style="background:#10b981"></span>
+                                <span class="color-dot" style="background:#84cc16"></span>
+                                <span class="color-dot" style="background:#ca8a04"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="sunset" onclick="selectPreset('sunset')">
+                            <div class="preset-name">Sunset</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#dc2626"></span>
+                                <span class="color-dot" style="background:#f59e0b"></span>
+                                <span class="color-dot" style="background:#ea580c"></span>
+                                <span class="color-dot" style="background:#dc2626"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="purple" onclick="selectPreset('purple')">
+                            <div class="preset-name">Purple</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#7c3aed"></span>
+                                <span class="color-dot" style="background:#8b5cf6"></span>
+                                <span class="color-dot" style="background:#a78bfa"></span>
+                                <span class="color-dot" style="background:#9333ea"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="amber" onclick="selectPreset('amber')">
+                            <div class="preset-name">Amber</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#FFC53D" title="Primary Gold"></span>
+                                <span class="color-dot" style="background:#5DD8BC" title="Success"></span>
+                                <span class="color-dot" style="background:#FF9A3C" title="Warning Orange"></span>
+                                <span class="color-dot" style="background:#F07060" title="Danger"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="custom" onclick="selectCustom()">
+                            <div class="preset-name">Custom</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:var(--color-primary)"></span>
+                                <span class="color-dot" style="background:var(--color-success)"></span>
+                                <span class="color-dot" style="background:var(--color-warning)"></span>
+                                <span class="color-dot" style="background:var(--color-danger)"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Custom Colors (Collapsible) -->
+                <section class="settings-section" id="customColorsSection" style="display:none;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+                        <h3 style="margin:0;">Custom Farben</h3>
+                        <button class="btn-secondary" style="font-size:var(--text-sm);padding:var(--space-1) var(--space-3);" onclick="resetCustomColors()">Zurücksetzen</button>
+                    </div>
+
+                    <p style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--space-2);">Welt-Farbton</p>
+                    <div style="display:flex;flex-direction:column;gap:var(--space-3);margin-bottom:var(--space-4);padding:var(--space-3);background:var(--bg-subtle);border-radius:var(--radius-md);border:1px solid var(--border-default);">
+                        <div style="display:flex;align-items:center;gap:var(--space-3);">
+                            <input type="color" id="world-color" value="#0D0F17" oninput="generateWorldFromColor(this.value)" style="width:48px;height:36px;border:none;cursor:pointer;background:none;">
+                            <div>
+                                <div style="font-size:var(--text-sm);font-weight:500;color:var(--text-primary);">Basis-Hintergrundfarbe</div>
+                                <div style="font-size:var(--text-xs);color:var(--text-secondary);">Leitet bg-page / bg-card / bg-subtle / Text / Borders automatisch ab</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:var(--space-3);">
+                            <label style="font-size:var(--text-xs);color:var(--text-secondary);white-space:nowrap;width:72px;">Sättigung</label>
+                            <input type="range" id="world-saturation" min="0" max="100" value="30"
+                                oninput="generateWorldFromColor(document.getElementById('world-color').value); document.getElementById('world-sat-val').textContent = this.value + '%';"
+                                style="flex:1;accent-color:var(--color-primary);">
+                            <span id="world-sat-val" style="font-size:var(--text-xs);color:var(--text-secondary);width:32px;text-align:right;">30%</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:var(--space-3);">
+                            <label style="font-size:var(--text-xs);color:var(--text-secondary);white-space:nowrap;width:72px;">Kontrast</label>
+                            <input type="range" id="world-contrast" min="-50" max="50" value="0"
+                                oninput="generateWorldFromColor(document.getElementById('world-color').value); document.getElementById('world-contrast-val').textContent = (this.value > 0 ? '+' : '') + this.value + '%';"
+                                style="flex:1;accent-color:var(--color-primary);">
+                            <span id="world-contrast-val" style="font-size:var(--text-xs);color:var(--text-secondary);width:32px;text-align:right;">0%</span>
+                        </div>
+                    </div>
+
+                    <p style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--sp-4);">
+                        Klicke auf eine Farbe zum Bearbeiten mit Color Picker & HSL-Regler
+                    </p>
+
+                    <!-- Color Selection Grid -->
+                    <div class="color-selection-grid">
+                        <!-- Status/Accent Colors -->
+                        <div class="color-selection-item" onclick="selectColorForEditing('color-primary', '--color-primary', 'Primary')">
+                            <div class="color-swatch" id="swatch-color-primary"></div>
+                            <span class="color-label">Primary</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('color-primary-hover', '--color-primary-hover', 'Primary Hover')">
+                            <div class="color-swatch" id="swatch-color-primary-hover"></div>
+                            <span class="color-label">Hover</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('color-success', '--color-success', 'Success')">
+                            <div class="color-swatch" id="swatch-color-success"></div>
+                            <span class="color-label">Success</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('color-warning', '--color-warning', 'Warning')">
+                            <div class="color-swatch" id="swatch-color-warning"></div>
+                            <span class="color-label">Warning</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('color-danger', '--color-danger', 'Danger')">
+                            <div class="color-swatch" id="swatch-color-danger"></div>
+                            <span class="color-label">Danger</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('color-neutral', '--color-neutral', 'Neutral')">
+                            <div class="color-swatch" id="swatch-color-neutral"></div>
+                            <span class="color-label">Neutral</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('border-accent', '--border-accent', 'Akzent-Border')">
+                            <div class="color-swatch" id="swatch-border-accent"></div>
+                            <span class="color-label">Akzent-Border</span>
+                        </div>
+
+                        <!-- Background Colors -->
+                        <div class="color-selection-item" onclick="selectColorForEditing('bg-page', '--bg-page', 'Seite')">
+                            <div class="color-swatch" id="swatch-bg-page"></div>
+                            <span class="color-label">Seite</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('bg-card', '--bg-card', 'Karte')">
+                            <div class="color-swatch" id="swatch-bg-card"></div>
+                            <span class="color-label">Karte</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('bg-subtle', '--bg-subtle', 'Hover BG')">
+                            <div class="color-swatch" id="swatch-bg-subtle"></div>
+                            <span class="color-label">Hover BG</span>
+                        </div>
+
+                        <!-- Text & Border Colors -->
+                        <div class="color-selection-item" onclick="selectColorForEditing('text-primary', '--text-primary', 'Text Primär')">
+                            <div class="color-swatch" id="swatch-text-primary"></div>
+                            <span class="color-label">Text Primär</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('text-secondary', '--text-secondary', 'Text Sekundär')">
+                            <div class="color-swatch" id="swatch-text-secondary"></div>
+                            <span class="color-label">Text Sekundär</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('text-tertiary', '--text-tertiary', 'Text Tertiär')">
+                            <div class="color-swatch" id="swatch-text-tertiary"></div>
+                            <span class="color-label">Text Tertiär</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('border-default', '--border-default', 'Border Standard')">
+                            <div class="color-swatch" id="swatch-border-default"></div>
+                            <span class="color-label">Border Standard</span>
+                        </div>
+                        <div class="color-selection-item" onclick="selectColorForEditing('border-strong', '--border-strong', 'Border Stark')">
+                            <div class="color-swatch" id="swatch-border-strong"></div>
+                            <span class="color-label">Border Stark</span>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Color Pickers (opened programmatically) -->
+                    <div style="display:none;">
+                        <input type="color" id="color-primary" onchange="updateColor('--color-primary', this.value)">
+                        <input type="color" id="color-primary-hover" onchange="updateColor('--color-primary-hover', this.value)">
+                        <input type="color" id="color-success" onchange="updateColor('--color-success', this.value)">
+                        <input type="color" id="color-warning" onchange="updateColor('--color-warning', this.value)">
+                        <input type="color" id="color-danger" onchange="updateColor('--color-danger', this.value)">
+                        <input type="color" id="color-neutral" onchange="updateColor('--color-neutral', this.value)">
+                        <input type="color" id="border-accent" onchange="updateColor('--border-accent', this.value)">
+                        <input type="color" id="bg-page" onchange="updateColor('--bg-page', this.value)">
+                        <input type="color" id="bg-card" onchange="updateColor('--bg-card', this.value)">
+                        <input type="color" id="bg-subtle" onchange="updateColor('--bg-subtle', this.value)">
+                        <input type="color" id="text-primary" onchange="updateColor('--text-primary', this.value)">
+                        <input type="color" id="text-secondary" onchange="updateColor('--text-secondary', this.value)">
+                        <input type="color" id="text-tertiary" onchange="updateColor('--text-tertiary', this.value)">
+                        <input type="color" id="border-default" onchange="updateColor('--border-default', this.value)">
+                        <input type="color" id="border-strong" onchange="updateColor('--border-strong', this.value)">
+                    </div>
+                </section>
+
+                <!-- Section 3.5: HSL Editor (erscheint unterhalb wenn Color Picker aktiv) -->
+                <section class="settings-section" id="hslEditorSection" style="display:none;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4);">
+                        <h3 style="margin:0;">HSL Regler</h3>
+                        <span id="hslEditorColorName" style="font-size:var(--text-sm);color:var(--text-secondary);font-weight:500;"></span>
+                    </div>
+
+                    <!-- Color Preview -->
+                    <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-4);padding:var(--sp-3);background:var(--bg-subtle);border-radius:var(--radius-md);border:1px solid var(--border-default);">
+                        <div id="hslPreviewSwatch" style="width:80px;height:48px;border-radius:var(--radius-md);border:2px solid var(--border-default);box-shadow:var(--shadow-sm);"></div>
+                        <div style="flex:1;">
+                            <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">Live Preview</div>
+                            <div style="font-size:var(--text-xs);color:var(--text-secondary);">
+                                <span id="hslValueDisplay">hsl(0, 0%, 0%)</span> •
+                                <span id="hexValueDisplay">#000000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Color Picker Widget -->
+                    <div id="customColorPickerWidget" style="display:block;margin-bottom:var(--sp-4);">
+                        <p style="font-size:var(--text-xs);color:var(--text-secondary);margin-bottom:var(--sp-2);">Farbe mit Maus wählen:</p>
+                        <div style="position:relative;width:100%;height:200px;border-radius:var(--radius-md);overflow:hidden;border:2px solid var(--border-default);box-shadow:var(--shadow-sm);">
+                            <!-- Saturation/Lightness Gradient -->
+                            <canvas id="colorPickerCanvas" width="600" height="200" style="width:100%;height:100%;cursor:crosshair;"></canvas>
+                            <!-- Crosshair Indicator -->
+                            <div id="colorPickerCrosshair" style="position:absolute;width:16px;height:16px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000,0 0 4px rgba(0,0,0,0.5);pointer-events:none;transform:translate(-50%,-50%);display:none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Hue Slider -->
+                    <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3);">
+                        <label style="font-size:var(--text-sm);color:var(--text-secondary);white-space:nowrap;width:80px;">Hue</label>
+                        <input type="range" id="hsl-hue-slider" min="0" max="360" value="0"
+                            oninput="updateHSLFromSliders();"
+                            style="flex:1;accent-color:var(--color-primary);cursor:pointer;">
+                        <span id="hsl-hue-val" style="font-size:var(--text-sm);color:var(--text-secondary);width:48px;text-align:right;font-family:monospace;">0°</span>
+                    </div>
+
+                    <!-- Saturation Slider -->
+                    <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3);">
+                        <label style="font-size:var(--text-sm);color:var(--text-secondary);white-space:nowrap;width:80px;">Saturation</label>
+                        <input type="range" id="hsl-saturation-slider" min="0" max="100" value="0"
+                            oninput="updateHSLFromSliders();"
+                            style="flex:1;accent-color:var(--color-primary);cursor:pointer;">
+                        <span id="hsl-saturation-val" style="font-size:var(--text-sm);color:var(--text-secondary);width:48px;text-align:right;font-family:monospace;">0%</span>
+                    </div>
+
+                    <!-- Lightness Slider -->
+                    <div style="display:flex;align-items:center;gap:var(--sp-3);">
+                        <label style="font-size:var(--text-sm);color:var(--text-secondary);white-space:nowrap;width:80px;">Lightness</label>
+                        <input type="range" id="hsl-lightness-slider" min="0" max="100" value="0"
+                            oninput="updateHSLFromSliders();"
+                            style="flex:1;accent-color:var(--color-primary);cursor:pointer;">
+                        <span id="hsl-lightness-val" style="font-size:var(--text-sm);color:var(--text-secondary);width:48px;text-align:right;font-family:monospace;">0%</span>
+                    </div>
+                </section>
+
+                <!-- Actions -->
+                <div style="display:flex;gap:var(--space-4);justify-content:flex-end;padding-top:var(--space-4);">
+                    <button class="btn-secondary" onclick="resetTheme()">Zurücksetzen</button>
+                    <button class="btn-primary" onclick="saveTheme()">Speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>

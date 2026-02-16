@@ -1,0 +1,86 @@
+/* ===== Tooltips ===== */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::before,
+[data-tooltip]::after {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+  z-index: 99999;
+}
+
+[data-tooltip]::before {
+  content: attr(data-tooltip);
+  background: var(--text-primary);
+  color: var(--bg-card);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  min-width: 200px;
+  max-width: min(320px, 90vw);
+  width: max-content;
+  text-align: center;
+  line-height: 1.5;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  bottom: calc(100% + 8px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%) translateY(4px);
+}
+
+[data-tooltip]::after {
+  content: '';
+  border: 6px solid transparent;
+  border-top-color: var(--text-primary);
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+}
+
+[data-tooltip].tooltip-visible::before,
+[data-tooltip].tooltip-visible::after {
+  opacity: 1 !important;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Tooltip für Elemente am rechten Rand */
+[data-tooltip].tooltip-left::before {
+  left: auto;
+  right: 0;
+  transform: translateX(0) translateY(4px);
+}
+
+[data-tooltip].tooltip-left::after {
+  left: auto;
+  right: 12px;
+  transform: translateX(0) translateY(4px);
+}
+
+[data-tooltip].tooltip-left.tooltip-visible::before,
+[data-tooltip].tooltip-left.tooltip-visible::after {
+  opacity: 1;
+  transform: translateX(0) translateY(0);
+}
+
+/* ===== Neues Eigenständiges Tooltip-System ===== */
+/* Alte CSS-Pseudoelemente werden durch echte DOM-Elemente ersetzt */
+/* Deaktiviere alte Pseudoelement-Tooltips */
+[data-tooltip]::before,
+[data-tooltip]::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Custom Tooltip Container (wird via JavaScript erstellt) */
+.custom-tooltip {
+  /* Styles werden dynamisch via JavaScript inline gesetzt */
+  /* Siehe createTooltipElement() in index.html */
+}

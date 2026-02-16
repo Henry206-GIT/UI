@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campaign Monitor Dashboard - E-Mail Kampagnen Überwachung in Echtzeit">
+    <meta name="theme-color" content="#0066CC">
+    <title>Campaign Monitor - E-Mail Automatisierung</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- SVG Icon Sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M18 17V9"/>
+            <path d="M13 17V5"/>
+            <path d="M8 17v-3"/>
+        </symbol>
+        <symbol id="icon-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </symbol>
+        <symbol id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M10 15V9"/>
+            <path d="M14 15V9"/>
+        </symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 2-7 20-4-9-9-4Z"/>
+            <path d="M22 2 11 13"/>
+        </symbol>
+        <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+        </symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4"/>
+            <path d="M12 16h.01"/>
+        </symbol>
+        <symbol id="icon-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 22h14"/>
+            <path d="M5 2h14"/>
+            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+        </symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+        </symbol>
+        <symbol id="icon-pause-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="10" y1="15" x2="10" y2="9"/>
+            <line x1="14" y1="15" x2="14" y2="9"/>
+        </symbol>
+    </svg>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header" role="banner">
+            <div class="header-content">
+                <h1>
+                    <svg class="icon icon-lg"><use href="#icon-mail"/></svg>
+                    Campaign Monitor
+                </h1>
+                <p class="subtitle">Multi-Campaign E-Mail Automatisierung</p>
+            </div>
+            <div class="refresh-indicator" id="refreshIndicator" role="status" aria-live="polite" aria-label="Auto-Refresh Status">
+                <span class="refresh-dot" aria-hidden="true"></span>
+                <span>Auto-Refresh aktiv</span>
+            </div>
+        </header>
+
+        <!-- Statistiken Dashboard -->
+        <section class="stats-grid" id="statsGrid" role="region" aria-label="Kampagnen Statistiken">
+            <article class="stat-card" role="article">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-chart"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Gesamte Kampagnen</div>
+                    <div class="stat-value" id="totalCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-success" role="article">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-activity"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Aktive Kampagnen</div>
+                    <div class="stat-value" id="activeCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-warning" role="article">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-pause"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Pausierte Kampagnen</div>
+                    <div class="stat-value" id="pausedCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-send"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">E-Mails gesendet</div>
+                    <div class="stat-value" id="totalSent" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-hourglass"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Noch zu senden</div>
+                    <div class="stat-value" id="totalRemaining" aria-live="polite">-</div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Kampagnen Liste -->
+        <main class="campaigns-section" role="main">
+            <h2 class="section-title">Kampagnen Übersicht</h2>
+            <div id="campaignsList" class="campaigns-list" role="region" aria-label="Kampagnen Liste" aria-live="polite">
+                <!-- Kampagnen werden hier dynamisch eingefügt -->
+                <div class="loading" role="status" aria-label="Laden">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p>Lade Kampagnen...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer" role="contentinfo">
+            <p>Letzte Aktualisierung: <time id="lastUpdate" datetime="">-</time></p>
+            <p class="footer-note">Daten werden alle 5 Sekunden automatisch aktualisiert</p>
+        </footer>
+    </div>
+
+    <script>
+        let updateInterval;
+        let isInputFocused = false;
+
+        // Check for reduced motion preference
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Daten laden
+        async function loadCampaigns() {
+            try {
+                const response = await fetch('/api/campaigns');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                updateStats(data.stats);
+                updateCampaignsList(data.campaigns);
+                updateTimestamp(data.timestamp);
+            } catch (error) {
+                console.error('Fehler beim Laden der Daten:', error);
+                showError();
+            }
+        }
+
+        // Statistiken aktualisieren mit Animation
+        function updateStats(stats) {
+            animateValue('totalCampaigns', stats.total_campaigns);
+            animateValue('activeCampaigns', stats.active);
+            animateValue('pausedCampaigns', stats.paused);
+            animateValue('totalSent', stats.total_sent, true);
+            animateValue('totalRemaining', stats.total_remaining, true);
+        }
+
+        // Wert mit Animation aktualisieren
+        function animateValue(elementId, newValue, useLocale = false) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            const currentValue = parseFloat(element.textContent.replace(/\./g, '')) || 0;
+
+            // Skip animation if reduced motion is preferred
+            if (prefersReducedMotion || currentValue === newValue) {
+                element.textContent = useLocale ? newValue.toLocaleString('de-DE') : newValue;
+                return;
+            }
+
+            const duration = 500;
+            const startTime = performance.now();
+            const difference = newValue - currentValue;
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = easeOutCubic(progress);
+                const value = Math.round(currentValue + (difference * easeProgress));
+
+                element.textContent = useLocale ? value.toLocaleString('de-DE') : value;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Easing function
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        // Kampagnen-Liste aktualisieren
+        function updateCampaignsList(campaigns) {
+            const container = document.getElementById('campaignsList');
+
+            if (campaigns.length === 0) {
+                container.innerHTML = '<div class="no-campaigns" role="status">Keine Kampagnen gefunden</div>';
+                return;
+            }
+
+            container.innerHTML = campaigns.map(campaign => `
+                <article class="campaign-card ${campaign.status}" role="article" aria-label="Kampagne ${campaign.index}">
+                    <div class="campaign-header">
+                        <div class="campaign-title">
+                            <svg class="campaign-status-icon" aria-hidden="true">
+                                <use href="#icon-${campaign.status === 'active' ? 'activity' : 'pause'}"/>
+                            </svg>
+                            <h3>Kampagne ${campaign.index}</h3>
+                            <span class="status-badge ${campaign.status}" role="status">
+                                ${campaign.status === 'active' ? 'AKTIV' : 'PAUSIERT'}
+                            </span>
+                        </div>
+                        <div class="campaign-file" title="${escapeHtml(campaign.csv_file)}">
+                            <svg class="icon icon-sm"><use href="#icon-file"/></svg>
+                            ${escapeHtml(campaign.csv_file)}
+                        </div>
+                    </div>
+
+                    <div class="campaign-controls">
+                        <button
+                            class="control-button ${campaign.status === 'active' ? 'pause-button' : 'resume-button'}"
+                            onclick="toggleCampaign(${campaign.index}, '${campaign.status}')"
+                            aria-label="${campaign.status === 'active' ? 'Kampagne pausieren' : 'Kampagne fortsetzen'}">
+                            <svg class="icon icon-sm">
+                                <use href="#icon-${campaign.status === 'active' ? 'pause-circle' : 'play'}"/>
+                            </svg>
+                            ${campaign.status === 'active' ? 'Pausieren' : 'Fortsetzen'}
+                        </button>
+                    </div>
+
+                    <div class="campaign-progress">
+                        <div class="progress-bar" role="progressbar" aria-valuenow="${campaign.progress}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt">
+                            <div class="progress-fill" style="width: ${campaign.progress}%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span>${campaign.sent} / ${campaign.total} gesendet</span>
+                            <span>${campaign.progress}%</span>
+                        </div>
+                    </div>
+
+                    <div class="campaign-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Verbleibend:</span>
+                            <span class="detail-value">${campaign.remaining} E-Mails</span>
+                        </div>
+                        ${campaign.last_sent ? `
+                        <div class="detail-item">
+                            <span class="detail-label">Letzter Versand:</span>
+                            <time class="detail-value" datetime="${campaign.last_sent}">${escapeHtml(campaign.last_sent)}</time>
+                        </div>
+                        ` : ''}
+                        ${campaign.paused_by ? `
+                        <div class="detail-item paused-by" role="alert">
+                            <span class="detail-label">
+                                <svg class="icon icon-sm"><use href="#icon-alert"/></svg>
+                                Pausiert durch:
+                            </span>
+                            <span class="detail-value">${campaign.paused_by === 'Manual pause by user' ? 'Manuell durch User' : escapeHtml(campaign.paused_by)}</span>
+                        </div>
+                        ${campaign.paused_by === 'Manual pause by user' ? `
+                        <div class="pause-reason-container">
+                            <input
+                                type="text"
+                                class="pause-reason-input"
+                                placeholder="Grund für Pausierung..."
+                                value="${escapeHtml(campaign.pause_reason || '')}"
+                                onfocus="pauseAutoRefresh()"
+                                onblur="resumeAutoRefresh(); updatePauseReason(${campaign.index}, this.value)"
+                                onchange="updatePauseReason(${campaign.index}, this.value)"
+                                aria-label="Grund für Pausierung">
+                        </div>
+                        ` : ''}
+                        ` : ''}
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // HTML escaping for security
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Zeitstempel aktualisieren
+        function updateTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const timeElement = document.getElementById('lastUpdate');
+            if (timeElement) {
+                timeElement.textContent = date.toLocaleString('de-DE');
+                timeElement.setAttribute('datetime', date.toISOString());
+            }
+        }
+
+        // Fehler anzeigen
+        function showError() {
+            const container = document.getElementById('campaignsList');
+            container.innerHTML = `
+                <div class="error" role="alert">
+                    <svg class="icon icon-lg"><use href="#icon-alert"/></svg>
+                    <p>Fehler beim Laden der Daten</p>
+                </div>
+            `;
+        }
+
+        // Kampagne pausieren/fortsetzen
+        async function toggleCampaign(campaignId, currentStatus) {
+            try {
+                const response = await fetch(`/api/campaign/${campaignId}/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Sofort neu laden um Änderung anzuzeigen
+                    loadCampaigns();
+                } else {
+                    console.error('Fehler beim Toggle:', result.error);
+                    alert('Fehler beim Ändern des Kampagnen-Status');
+                }
+            } catch (error) {
+                console.error('Fehler beim Toggle der Kampagne:', error);
+                alert('Fehler beim Ändern des Kampagnen-Status');
+            }
+        }
+
+        // Pausierungs-Grund aktualisieren
+        async function updatePauseReason(campaignId, reason) {
+            try {
+                const response = await fetch(`/api/campaign/${campaignId}/pause-reason`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: reason })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    console.error('Fehler beim Speichern des Grundes:', result.error);
+                }
+            } catch (error) {
+                console.error('Fehler beim Speichern des Pausierungs-Grundes:', error);
+            }
+        }
+
+        // Auto-Refresh pausieren (z.B. beim Tippen)
+        function pauseAutoRefresh() {
+            isInputFocused = true;
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        }
+
+        // Auto-Refresh fortsetzen
+        function resumeAutoRefresh() {
+            isInputFocused = false;
+            if (!updateInterval) {
+                updateInterval = setInterval(loadCampaigns, 5000);
+            }
+        }
+
+        // Auto-Refresh starten
+        function startAutoRefresh() {
+            loadCampaigns(); // Sofort laden
+            updateInterval = setInterval(loadCampaigns, 5000); // Alle 5 Sekunden
+        }
+
+        // Bei Seitenaufruf starten
+        document.addEventListener('DOMContentLoaded', startAutoRefresh);
+
+        // Cleanup bei Seitenwechsel
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        });
+
+        // Pause refresh when tab is not visible (performance optimization)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (updateInterval) {
+                    clearInterval(updateInterval);
+                }
+            } else {
+                loadCampaigns();
+                updateInterval = setInterval(loadCampaigns, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

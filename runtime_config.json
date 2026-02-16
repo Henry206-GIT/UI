@@ -1,0 +1,9 @@
+{
+  "scheduler_running": false,
+  "scheduler_autostart": false,
+  "WAIT_DAYS_BEFORE_NEXT": 3,
+  "EMAIL_CHECK_INTERVAL_MINUTES": 5,
+  "EMAIL_SEND_INTERVAL_MINUTES": 1,
+  "last_updated": "2026-02-16T10:29:04.753166",
+  "WAIT_SECONDS_BEFORE_NEXT": 330
+}

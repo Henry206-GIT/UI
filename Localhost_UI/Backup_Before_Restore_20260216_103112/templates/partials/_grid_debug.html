@@ -1,0 +1,36 @@
+    <!-- Grid Debug Overlay (pointer-events: none – never blocks interaction) -->
+    <div id="gridOverlay" class="grid-debug-overlay" aria-hidden="true">
+        <div id="gridDebugCols" class="grid-debug-cols"></div>
+        <div id="gridDebugRows" class="grid-debug-rows"></div>
+        <div id="gridDebugVerts" class="grid-debug-verts"></div>
+    </div>
+
+    <!-- Grid Debug Floating Panel (appears when grid is ON) -->
+    <div id="gridDebugPanel" class="grid-debug-panel" role="toolbar" aria-label="Grid Debug Einstellungen">
+
+        <!-- Mode label -->
+        <span class="grid-snap-stats" id="gridModeLabel" style="min-width:28px; text-align:center;">8px</span>
+
+        <div class="grid-panel-sep"></div>
+
+        <!-- Density modes – each has its own colour when active -->
+        <button class="grid-mode-btn" data-grid-px="4"  onclick="setGridMode(4)"  title="4px Sub-Grid (0.5u)">4</button>
+        <button class="grid-mode-btn is-active" data-grid-px="8"  onclick="setGridMode(8)"  title="8px Baseline (1u)">8</button>
+        <button class="grid-mode-btn" data-grid-px="16" onclick="setGridMode(16)" title="16px Grid (2u)">16</button>
+        <button class="grid-mode-btn" data-grid-px="24" onclick="setGridMode(24)" title="24px Grid (3u)">24</button>
+        <button class="grid-mode-btn" data-grid-px="32" onclick="setGridMode(32)" title="32px Grid (4u)">32</button>
+
+        <div class="grid-panel-sep"></div>
+
+        <!-- Snap-Check: scans live DOM elements & colour-codes alignment -->
+        <button
+            class="grid-mode-btn"
+            id="snapCheckBtn"
+            onclick="toggleSnapCheck()"
+            title="Echtzeit-Ausrichtungsprüfung: grün=on-grid · orange=1-3px off · rot=4px+ off">
+            ⬡ Snap
+        </button>
+
+        <!-- Stats readout: updated by JS after each snap scan -->
+        <span class="grid-snap-stats" id="gridSnapStats" title="on-grid · warn · err"></span>
+    </div>

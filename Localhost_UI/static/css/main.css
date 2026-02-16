@@ -1,0 +1,28 @@
+/* ===== Campaign Monitor Dashboard - Main Stylesheet =====
+ * Modular CSS Architecture
+ * Import order: tokens → base → components → utilities
+ */
+
+/* 1. Design System Foundation */
+@import 'design-tokens.css';
+@import 'base.css';
+
+/* 2. Layout Components */
+@import 'components/header.css';
+@import 'components/sidebar.css';
+@import 'components/stats-cards.css';
+@import 'components/campaign-cards.css';
+
+/* 3. Interactive Components */
+@import 'components/modals.css';
+@import 'components/buttons.css';
+@import 'components/forms.css';
+@import 'components/tooltips.css';
+
+/* 4. Special Features */
+@import 'components/grid-debug.css';
+@import 'components/exploded-view.css';
+@import 'components/doku-mode.css';
+
+/* 5. Utilities */
+@import 'utilities.css';

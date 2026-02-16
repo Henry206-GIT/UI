@@ -1,0 +1,52 @@
+        <!-- Statistiken Dashboard -->
+        <section class="stats-grid" id="statsGrid" role="region" aria-label="Kampagnen Statistiken">
+            <!-- Obere Zeile: Fokus -->
+            <article class="stat-card stat-success" role="article" data-tooltip="Anzahl der Kampagnen, die aktuell aktiv sind und E-Mails versenden">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-activity"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Aktive Kampagnen</div>
+                    <div class="stat-value" id="activeCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-warning" role="article" data-tooltip="Kampagnen, die manuell durch den Benutzer pausiert wurden">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-pause"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Manuell pausiert</div>
+                    <div class="stat-value" id="manualPausedCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-danger" role="article" data-tooltip="Kampagnen, die automatisch pausiert wurden (z.B. durch E-Mail-Antworten oder Fehler)">
+                <svg class="stat-icon" id="autoPausedIcon" aria-hidden="true"><use href="#icon-mail-alert"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Auto-pausiert</div>
+                    <div class="stat-value" id="autoPausedCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <!-- Untere Zeile: Details -->
+            <article class="stat-card" role="article" data-tooltip="Gesamtanzahl aller Kampagnen im System">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-chart"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Gesamte Kampagnen</div>
+                    <div class="stat-value" id="totalCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article" data-tooltip="Anzahl der bereits versendeten E-Mails über alle Kampagnen">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-send"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">E-Mails gesendet</div>
+                    <div class="stat-value" id="totalSent" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article" data-tooltip="Anzahl der noch zu versendenden E-Mails über alle Kampagnen">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-hourglass"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Noch zu senden</div>
+                    <div class="stat-value" id="totalRemaining" aria-live="polite">-</div>
+                </div>
+            </article>
+        </section>

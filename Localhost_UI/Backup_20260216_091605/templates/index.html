@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campaign Monitor Dashboard - E-Mail Kampagnen Überwachung in Echtzeit">
+    <meta name="theme-color" content="#0066CC">
+    <title>Campaign Monitor - E-Mail Automatisierung</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+    <!-- Theme Injection -->
+    {% if theme_config and theme_config.custom_colors %}
+    <style id="customThemeStyles">
+    :root {
+      {% for variable, value in theme_config.custom_colors.items() %}
+      {{ variable }}: {{ value }};
+      {% endfor %}
+    }
+    </style>
+    {% endif %}
+
+    {% if theme_config and theme_config.mode == 'light' %}
+    <script>document.body.classList.add('theme-light');</script>
+    {% elif theme_config and theme_config.mode == 'dark' %}
+    <script>document.body.classList.add('theme-dark');</script>
+    {% endif %}
+</head>
+<body>
+    {% include "partials/_svg_icons.html" %}
+
+    {% include "partials/_grid_debug.html" %}
+
+    <div class="container">
+        {% include "partials/_sidebar.html" %}
+        <div class="main-content">
+            {% include "partials/_header.html" %}
+            {% include "partials/_scheduler_warning.html" %}
+            {% include "partials/_stats_dashboard.html" %}
+            <!-- Kampagnen Liste -->
+            <main class="campaigns-section" role="main">
+                <h2 class="section-title">Kampagnen Übersicht</h2>
+
+                <!-- Search Bar -->
+                <div class="search-container" role="search">
+                    <input
+                        type="text"
+                        id="campaignSearch"
+                        class="search-input"
+                        placeholder="Kampagnen durchsuchen..."
+                        aria-label="Kampagnen durchsuchen"
+                        autocomplete="off"
+                        oninput="handleSearch()"
+                        onkeydown="handleSearchKeydown(event)"
+                        data-doku-element="campaign-search"
+                        data-tooltip="Durchsuche alle Kampagnen nach Namen oder Nummer">
+                    <button
+                        id="clearSearchBtn"
+                        class="search-clear-btn"
+                        onclick="clearSearch()"
+                        aria-label="Suche löschen"
+                        style="display: none;"
+                        data-doku-element="search-clear-btn"
+                        data-tooltip="Suche zurücksetzen und alle Kampagnen anzeigen">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div id="campaignsList" class="campaigns-list" role="region" aria-label="Kampagnen Liste" aria-live="polite">
+                    <!-- Kampagnen werden hier dynamisch eingefügt -->
+                    <div class="loading" role="status" aria-label="Laden">
+                        <div class="spinner" aria-hidden="true"></div>
+                        <p>Lade Kampagnen...</p>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="footer" role="contentinfo">
+                <p data-tooltip="Zeitstempel der letzten Datenaktualisierung vom Server">Letzte Aktualisierung: <time id="lastUpdate" datetime="">-</time></p>
+                <p class="footer-note" data-tooltip="Das Dashboard lädt automatisch neue Daten ohne Seitenneuladen">Daten werden alle 5 Sekunden automatisch aktualisiert</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Application JavaScript (ES6 Modules) -->
+    <script type="module" src="/static/js/main.js"></script>
+
+    <!-- Grid Debug Tool (IIFE - self-contained) -->
+    <script src="/static/js/tools/gridDebug.js"></script>
+
+    {% include "partials/_modal_settings.html" %}
+    {%  include "partials/_modal_theme.html" %}
+    {% include "partials/_modal_glow.html" %}
+    <!-- Auto Grid Snap System -->
+    <script src="/static/auto_grid_snap.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+        <!-- Scheduler Warnung -->
+        <div class="scheduler-warning hidden doku-inspectable" id="schedulerWarning" role="alert" style="--doku-accent: var(--color-danger);" data-doku="<strong>Scheduler-Warnung</strong><p>Diese Warnung wird angezeigt, wenn aktive Kampagnen existieren, aber der Scheduler gestoppt ist. Sie verhindert, dass E-Mails unbeabsichtigt nicht versendet werden.</p><p><strong>Funktionen:</strong></p><ul><li>Visuell prominent durch danger-Farben und Icon</li><li>Slide-Down-Animation beim Einblenden</li><li>Quick-Action-Button zum sofortigen Starten</li><li>Theme-aware: passt sich Light/Dark Mode an</li></ul>">
+            <svg class="icon icon-warning doku-inspectable" style="--doku-accent: var(--color-danger);" data-doku="<strong>Warnungs-Icon</strong><p>Das Alert-Icon signalisiert visuell die Dringlichkeit der Scheduler-Warnung und macht das Problem sofort erkennbar.</p>">
+                <use href="#icon-alert"/>
+            </svg>
+            <div class="warning-content doku-inspectable" style="--doku-accent: var(--color-danger);" data-doku="<strong>Warnungs-Inhalt</strong><p>Erklärt das Problem: Aktive Kampagnen existieren, aber der Scheduler ist gestoppt. Dies bedeutet, dass keine E-Mails versendet werden, obwohl Kampagnen darauf warten.</p>">
+                <strong>⚠️ Scheduler gestoppt</strong>
+                <p>Es gibt aktive Kampagnen, aber der Scheduler ist gestoppt. <strong>Keine E-Mails werden versendet!</strong></p>
+            </div>
+            <button class="warning-action doku-inspectable" onclick="startSchedulerFromWarning()" data-tooltip="Scheduler sofort starten - automatischer E-Mail-Versand wird aktiviert" style="--doku-accent: var(--color-danger);" data-doku="<strong>Scheduler starten (Quick Action)</strong><p>Startet den Scheduler direkt aus der Warnung heraus, ohne das Settings-Modal öffnen zu müssen.</p><p><strong>Aktion:</strong> Ruft <code>startSchedulerFromWarning()</code> auf, die wiederum den Backend-API-Call zum Starten des Schedulers macht und das UI aktualisiert.</p><p><strong>Tooltip:</strong> Zeigt beim Hover zusätzliche Informationen über die Funktion des Buttons.</p>">
+                Scheduler jetzt starten
+            </button>
+        </div>

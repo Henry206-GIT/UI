@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campaign Monitor Dashboard - E-Mail Kampagnen Überwachung in Echtzeit">
+    <meta name="theme-color" content="#0066CC">
+    <title>Campaign Monitor - E-Mail Automatisierung</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Theme Injection -->
+    {% if theme_config and theme_config.custom_colors %}
+    <style id="customThemeStyles">
+    :root {
+      {% for variable, value in theme_config.custom_colors.items() %}
+      {{ variable }}: {{ value }};
+      {% endfor %}
+    }
+    </style>
+    {% endif %}
+
+    {% if theme_config and theme_config.mode == 'light' %}
+    <script>document.body.classList.add('theme-light');</script>
+    {% elif theme_config and theme_config.mode == 'dark' %}
+    <script>document.body.classList.add('theme-dark');</script>
+    {% endif %}
+</head>
+<body>
+    <!-- SVG Icon Sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M18 17V9"/>
+            <path d="M13 17V5"/>
+            <path d="M8 17v-3"/>
+        </symbol>
+        <symbol id="icon-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </symbol>
+        <symbol id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M10 15V9"/>
+            <path d="M14 15V9"/>
+        </symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 2-7 20-4-9-9-4Z"/>
+            <path d="M22 2 11 13"/>
+        </symbol>
+        <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+        </symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4"/>
+            <path d="M12 16h.01"/>
+        </symbol>
+        <symbol id="icon-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 22h14"/>
+            <path d="M5 2h14"/>
+            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+        </symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+        </symbol>
+        <symbol id="icon-pause-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="10" y1="15" x2="10" y2="9"/>
+            <line x1="14" y1="15" x2="14" y2="9"/>
+        </symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+        </symbol>
+        <symbol id="icon-mail-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            <circle cx="19" cy="17" r="3" fill="currentColor"/>
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v6m0 6v6"/>
+            <path d="m4.2 4.2 4.2 4.2m7.2 0 4.2-4.2M4.2 19.8l4.2-4.2m7.2 4.2 4.2 4.2"/>
+        </symbol>
+        <symbol id="icon-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m15 9-6 6"/>
+            <path d="m9 9 6 6"/>
+        </symbol>
+        <symbol id="icon-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </symbol>
+        <symbol id="icon-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+        </symbol>
+    </svg>
+
+    <!-- Grid Debug Overlay (pointer-events: none – never blocks interaction) -->
+    <div id="gridOverlay" class="grid-debug-overlay" aria-hidden="true">
+        <div id="gridDebugCols" class="grid-debug-cols"></div>
+        <div id="gridDebugRows" class="grid-debug-rows"></div>
+        <div id="gridDebugVerts" class="grid-debug-verts"></div>
+    </div>
+
+    <!-- Grid Debug Floating Panel (appears when grid is ON) -->
+    <div id="gridDebugPanel" class="grid-debug-panel" role="toolbar" aria-label="Grid Debug Einstellungen">
+
+        <!-- Mode label -->
+        <span class="grid-snap-stats" id="gridModeLabel" style="min-width:28px; text-align:center;">8px</span>
+
+        <div class="grid-panel-sep"></div>
+
+        <!-- Density modes – each has its own colour when active -->
+        <button class="grid-mode-btn" data-grid-px="4"  onclick="setGridMode(4)"  title="4px Sub-Grid (0.5u)">4</button>
+        <button class="grid-mode-btn is-active" data-grid-px="8"  onclick="setGridMode(8)"  title="8px Baseline (1u)">8</button>
+        <button class="grid-mode-btn" data-grid-px="16" onclick="setGridMode(16)" title="16px Grid (2u)">16</button>
+        <button class="grid-mode-btn" data-grid-px="24" onclick="setGridMode(24)" title="24px Grid (3u)">24</button>
+        <button class="grid-mode-btn" data-grid-px="32" onclick="setGridMode(32)" title="32px Grid (4u)">32</button>
+
+        <div class="grid-panel-sep"></div>
+
+        <!-- Snap-Check: scans live DOM elements & colour-codes alignment -->
+        <button
+            class="grid-mode-btn"
+            id="snapCheckBtn"
+            onclick="toggleSnapCheck()"
+            title="Echtzeit-Ausrichtungsprüfung: grün=on-grid · orange=1-3px off · rot=4px+ off">
+            ⬡ Snap
+        </button>
+
+        <!-- Stats readout: updated by JS after each snap scan -->
+        <span class="grid-snap-stats" id="gridSnapStats" title="on-grid · warn · err"></span>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header" role="banner">
+            <div class="header-content">
+                <h1>
+                    <img src="{{ url_for('static', filename='freigestellt.png') }}" alt="Logo" class="header-logo">
+                    Campaign Monitor
+                </h1>
+                <p class="subtitle">Multi-Campaign E-Mail Automatisierung</p>
+            </div>
+            <div class="header-controls">
+                <div class="refresh-indicator" id="refreshIndicator" role="status" aria-live="polite" aria-label="Auto-Refresh Status" data-tooltip="Daten werden automatisch alle 5 Sekunden aktualisiert">
+                    <span class="refresh-dot" aria-hidden="true"></span>
+                    <span>Auto-Refresh aktiv</span>
+                </div>
+                <!-- Grid Debug Toggle (Step 5: 8pt Grid Visualizer) -->
+                <button
+                    id="gridDebugBtn"
+                    class="grid-debug-btn"
+                    onclick="toggleGridDebug()"
+                    aria-label="8pt Grid Debug Overlay ein-/ausblenden"
+                    aria-pressed="false"
+                    data-tooltip="Grid Debug: Zeigt 8pt Baseline-Raster (rot) und Spalten-Grid (blau) als Overlay – zum Prüfen der Ausrichtung">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-grid"/></svg>
+                    <span>Grid</span>
+                </button>
+                <button
+                    id="farbenBtn"
+                    class="farben-btn"
+                    onclick="openFarbenModal()"
+                    aria-label="Farben anpassen"
+                    data-tooltip="Themes wechseln und Farben anpassen">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-palette"/></svg>
+                    <span>Farben</span>
+                </button>
+                <button class="settings-button" onclick="openSettings()" aria-label="Einstellungen" data-tooltip="Einstellungen öffnen - Scheduler steuern, Timer konfigurieren, Kampagnen hinzufügen">
+                    <svg class="icon"><use href="#icon-settings"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scheduler Warnung -->
+        <div class="scheduler-warning hidden" id="schedulerWarning" role="alert">
+            <svg class="icon icon-warning">
+                <use href="#icon-alert"/>
+            </svg>
+            <div class="warning-content">
+                <strong>⚠️ Scheduler gestoppt</strong>
+                <p>Es gibt aktive Kampagnen, aber der Scheduler ist gestoppt. <strong>Keine E-Mails werden versendet!</strong></p>
+            </div>
+            <button class="warning-action" onclick="startSchedulerFromWarning()" data-tooltip="Scheduler sofort starten - automatischer E-Mail-Versand wird aktiviert">
+                Scheduler jetzt starten
+            </button>
+        </div>
+
+        <!-- Statistiken Dashboard -->
+        <section class="stats-grid" id="statsGrid" role="region" aria-label="Kampagnen Statistiken">
+            <!-- Obere Zeile: Fokus -->
+            <article class="stat-card stat-success" role="article" data-tooltip="Anzahl der Kampagnen, die aktuell aktiv sind und E-Mails versenden">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-activity"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Aktive Kampagnen</div>
+                    <div class="stat-value" id="activeCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-warning" role="article" data-tooltip="Kampagnen, die manuell durch den Benutzer pausiert wurden">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-pause"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Manuell pausiert</div>
+                    <div class="stat-value" id="manualPausedCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card stat-danger" role="article" data-tooltip="Kampagnen, die automatisch pausiert wurden (z.B. durch E-Mail-Antworten oder Fehler)">
+                <svg class="stat-icon" id="autoPausedIcon" aria-hidden="true"><use href="#icon-mail-alert"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Auto-pausiert</div>
+                    <div class="stat-value" id="autoPausedCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <!-- Untere Zeile: Details -->
+            <article class="stat-card" role="article" data-tooltip="Gesamtanzahl aller Kampagnen im System">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-chart"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Gesamte Kampagnen</div>
+                    <div class="stat-value" id="totalCampaigns" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article" data-tooltip="Anzahl der bereits versendeten E-Mails über alle Kampagnen">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-send"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">E-Mails gesendet</div>
+                    <div class="stat-value" id="totalSent" aria-live="polite">-</div>
+                </div>
+            </article>
+
+            <article class="stat-card" role="article" data-tooltip="Anzahl der noch zu versendenden E-Mails über alle Kampagnen">
+                <svg class="stat-icon" aria-hidden="true"><use href="#icon-hourglass"/></svg>
+                <div class="stat-content">
+                    <div class="stat-label">Noch zu senden</div>
+                    <div class="stat-value" id="totalRemaining" aria-live="polite">-</div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Kampagnen Liste -->
+        <main class="campaigns-section" role="main">
+            <h2 class="section-title">Kampagnen Übersicht</h2>
+
+            <!-- Search Bar -->
+            <div class="search-container" role="search">
+                <input
+                    type="text"
+                    id="campaignSearch"
+                    class="search-input"
+                    placeholder="Kampagnen durchsuchen..."
+                    aria-label="Kampagnen durchsuchen"
+                    autocomplete="off"
+                    data-tooltip="Durchsuche alle Kampagnen nach Namen oder Nummer">
+                <button
+                    id="clearSearchBtn"
+                    class="search-clear-btn"
+                    aria-label="Suche löschen"
+                    style="display: none;"
+                    data-tooltip="Suche zurücksetzen und alle Kampagnen anzeigen">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="campaignsList" class="campaigns-list" role="region" aria-label="Kampagnen Liste" aria-live="polite">
+                <!-- Kampagnen werden hier dynamisch eingefügt -->
+                <div class="loading" role="status" aria-label="Laden">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p>Lade Kampagnen...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer" role="contentinfo">
+            <p data-tooltip="Zeitstempel der letzten Datenaktualisierung vom Server">Letzte Aktualisierung: <time id="lastUpdate" datetime="">-</time></p>
+            <p class="footer-note" data-tooltip="Das Dashboard lädt automatisch neue Daten ohne Seitenneuladen">Daten werden alle 5 Sekunden automatisch aktualisiert</p>
+        </footer>
+    </div>
+
+    <script>
+        let updateInterval;
+        let isInputFocused = false;
+        let currentCampaigns = [];
+        let searchTerm = '';
+        let searchActive = false;
+        let expandedCampaigns = new Set(); // Track which campaigns are expanded
+        let schedulerRunning = false; // Track scheduler status
+        let nextJobSeconds = null; // Sekunden bis zum nächsten Scheduler-Job
+        let campaignTimers = new Map(); // campaign_index -> Sekunden (vom Backend)
+
+        // Check for reduced motion preference
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Daten laden
+        async function loadCampaigns() {
+            try {
+                const response = await fetch('/api/campaigns');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                // Speichere Scheduler-Status und Job-Zeit global
+                schedulerRunning = data.scheduler_running || false;
+                nextJobSeconds = data.next_job_seconds || null;
+
+                // Überschreibe Timer-Werte mit autoritativen Backend-Werten
+                data.campaigns.forEach(c => {
+                    campaignTimers.set(c.index, c.time_remaining_seconds ?? null);
+                });
+
+                updateStats(data.stats);
+                updateCampaignsList(data.campaigns);
+                updateTimestamp(data.timestamp);
+
+                // Prüfe Scheduler-Status und aktualisiere Warnung
+                await checkSchedulerWarning(data.stats);
+
+                // Timer-Updates basierend auf Scheduler-Status
+                if (schedulerRunning) {
+                    startTimerUpdates();
+                } else {
+                    stopTimerUpdates();
+                    // Einmaliges Update um eingefrorene Zeit anzuzeigen
+                    updateCountdownTimers();
+                }
+            } catch (error) {
+                console.error('Fehler beim Laden der Daten:', error);
+                showError();
+            }
+        }
+
+        // Statistiken aktualisieren mit Animation
+        function updateStats(stats) {
+            animateValue('totalCampaigns', stats.total_campaigns);
+            animateValue('activeCampaigns', stats.active);
+            animateValue('manualPausedCampaigns', stats.manual_paused || 0);
+            animateValue('autoPausedCampaigns', stats.auto_paused || 0);
+            animateValue('totalSent', stats.total_sent, true);
+            animateValue('totalRemaining', stats.total_remaining, true);
+
+            // Pulsier-Animation für Auto-Pausiert Icon
+            const autoPausedIcon = document.getElementById('autoPausedIcon');
+            if (autoPausedIcon) {
+                if (stats.auto_paused > 0) {
+                    autoPausedIcon.classList.add('stat-icon-pulse');
+                } else {
+                    autoPausedIcon.classList.remove('stat-icon-pulse');
+                }
+            }
+        }
+
+        // Wert mit Animation aktualisieren
+        function animateValue(elementId, newValue, useLocale = false) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            const currentValue = parseFloat(element.textContent.replace(/\./g, '')) || 0;
+
+            // Skip animation if reduced motion is preferred
+            if (prefersReducedMotion || currentValue === newValue) {
+                element.textContent = useLocale ? newValue.toLocaleString('de-DE') : newValue;
+                return;
+            }
+
+            const duration = 500;
+            const startTime = performance.now();
+            const difference = newValue - currentValue;
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = easeOutCubic(progress);
+                const value = Math.round(currentValue + (difference * easeProgress));
+
+                element.textContent = useLocale ? value.toLocaleString('de-DE') : value;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Easing function
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        // Kampagnen-Liste aktualisieren
+        function updateCampaignsList(campaigns) {
+            currentCampaigns = campaigns; // Store campaigns for search
+            console.log('[DEBUG] updateCampaignsList called, campaigns:', campaigns.length);
+            renderCampaigns(campaigns);
+        }
+
+        // Render campaigns (with optional search term)
+        function renderCampaigns(campaigns, highlightTerm = '') {
+            const container = document.getElementById('campaignsList');
+
+            if (campaigns.length === 0) {
+                container.innerHTML = '<div class="no-campaigns" role="status">Keine Kampagnen gefunden</div>';
+                return;
+            }
+
+            // Trenne Kampagnen nach Status
+            const notStartedCampaigns = campaigns.filter(c => c.status === 'not_started');
+            const activeCampaigns = campaigns.filter(c => c.status === 'active');
+            const manualPausedCampaigns = campaigns.filter(c =>
+                c.status === 'paused' && c.paused_by === 'Manual pause by user'
+            );
+            const autoPausedCampaigns = campaigns.filter(c =>
+                c.status === 'paused' && c.paused_by && c.paused_by !== 'Manual pause by user'
+            );
+            const blacklistedCampaigns = campaigns.filter(c => c.status === 'blacklisted');
+
+            // Render-Funktion für eine Kampagne
+            const renderCampaign = campaign => {
+                const campaignName = `Kampagne ${campaign.index}`;
+                const highlightedName = highlightTerm
+                    ? highlightText(campaignName, highlightTerm)
+                    : campaignName;
+
+                // Check if this campaign is expanded
+                const isExpanded = expandedCampaigns.has(campaign.index);
+                const isOpenClass = isExpanded ? 'is-open' : '';
+                const ariaExpanded = isExpanded ? 'true' : 'false';
+
+                // Determine pause type
+                const isManualPause = campaign.status === 'paused' && campaign.paused_by === 'Manual pause by user';
+                const isAutoPause = campaign.status === 'paused' && campaign.paused_by && campaign.paused_by !== 'Manual pause by user';
+                const isNotStarted = campaign.status === 'not_started';
+                const isBlacklisted = campaign.status === 'blacklisted';
+
+                let statusClass = campaign.status;
+                let statusLabel = 'AKTIV';
+                let statusIcon = 'activity';
+
+                if (isNotStarted) {
+                    statusClass = 'not-started';
+                    statusLabel = 'NICHT GESTARTET';
+                    statusIcon = 'hourglass';
+                } else if (isBlacklisted) {
+                    statusClass = 'blacklisted';
+                    statusLabel = 'BLACKLIST';
+                    statusIcon = 'x-circle';
+                } else if (campaign.status === 'paused') {
+                    if (isManualPause) {
+                        statusClass = 'paused-manual';
+                        statusLabel = 'MANUELL PAUSIERT';
+                        statusIcon = 'pause';
+                    } else if (isAutoPause) {
+                        statusClass = 'paused-auto';
+                        statusLabel = 'AUTO-PAUSIERT';
+                        statusIcon = 'alert';
+                    }
+                }
+
+                return `
+                <article class="campaign-card ${statusClass} ${isOpenClass}" role="article" aria-label="Kampagne ${campaign.index}" id="campaign-card-${campaign.index}">
+                    <div class="campaign-header-clickable" onclick="toggleCampaignCard(${campaign.index})" onkeydown="handleCardKeydown(event, ${campaign.index})" role="button" tabindex="0" aria-expanded="${ariaExpanded}" aria-controls="wrapper-${campaign.index}">
+                        <div class="campaign-title-compact">
+                            <svg class="campaign-status-icon" aria-hidden="true" data-tooltip="Status-Icon: ${statusLabel}">
+                                <use href="#icon-${statusIcon}"/>
+                            </svg>
+                            <h3 data-tooltip="Kampagne ${campaign.index}: ${campaign.csv_file.split('/').pop()}">${highlightedName}</h3>
+                            ${campaign.status === 'active' && !schedulerRunning ? `
+                                <div class="scheduler-warning-badge" title="Scheduler gestoppt - E-Mails werden nicht versendet" data-tooltip="WARNUNG: Diese Kampagne ist aktiv, aber der Scheduler ist gestoppt - es werden keine E-Mails versendet!">
+                                    <svg class="icon icon-sm" style="color: var(--color-danger);">
+                                        <use href="#icon-alert"/>
+                                    </svg>
+                                    <span>Scheduler gestoppt</span>
+                                </div>
+                            ` : ''}
+                            <span class="status-badge ${statusClass}" role="status" data-tooltip="${
+                                isNotStarted ? 'Diese Kampagne wurde noch nicht gestartet' :
+                                isBlacklisted ? 'Diese Kampagne ist auf der Blacklist und wird nicht mehr verarbeitet' :
+                                isManualPause ? 'Diese Kampagne wurde manuell pausiert' :
+                                isAutoPause ? 'Diese Kampagne wurde automatisch pausiert (z.B. durch E-Mail-Antwort)' :
+                                'Diese Kampagne ist aktiv und versendet E-Mails'
+                            }">
+                                ${statusLabel}
+                            </span>
+                        </div>
+                        <svg class="chevron-icon" aria-hidden="true" data-tooltip="Klicken um Details ein-/auszublenden">
+                            <use href="#icon-chevron-down"/>
+                        </svg>
+                    </div>
+
+                    <div class="campaign-details-wrapper" id="wrapper-${campaign.index}">
+                        <div class="campaign-details-container" id="campaign-details-${campaign.index}">
+                            <div class="campaign-file" title="${escapeHtml(campaign.csv_file)}" data-tooltip="CSV-Datei mit E-Mail-Adressen für diese Kampagne: ${escapeHtml(campaign.csv_file)}">
+                            <svg class="icon icon-sm"><use href="#icon-file"/></svg>
+                            ${escapeHtml(campaign.csv_file)}
+                        </div>
+
+                        <div class="campaign-controls">
+                            ${campaign.status === 'not_started' ? `
+                                <button
+                                    class="control-button start-button"
+                                    onclick="event.stopPropagation(); startCampaign(${campaign.index})"
+                                    aria-label="Kampagne starten"
+                                    data-tooltip="Kampagne aktivieren und mit dem E-Mail-Versand beginnen">
+                                    <svg class="icon icon-sm">
+                                        <use href="#icon-play"/>
+                                    </svg>
+                                    Starten
+                                </button>
+                            ` : `
+                                <button
+                                    class="control-button ${campaign.status === 'active' ? 'pause-button' : 'resume-button'}"
+                                    onclick="event.stopPropagation(); toggleCampaign(${campaign.index}, '${campaign.status}')"
+                                    aria-label="${campaign.status === 'active' ? 'Kampagne pausieren' : 'Kampagne fortsetzen'}"
+                                    data-tooltip="${campaign.status === 'active' ? 'Kampagne manuell pausieren - E-Mails werden nicht mehr versendet' : 'Kampagne fortsetzen und E-Mail-Versand wieder aktivieren'}">
+                                    <svg class="icon icon-sm">
+                                        <use href="#icon-${campaign.status === 'active' ? 'pause-circle' : 'play'}"/>
+                                    </svg>
+                                    ${campaign.status === 'active' ? 'Pausieren' : 'Fortsetzen'}
+                                </button>
+                            `}
+                            <a href="/campaign/${campaign.index}"
+                                class="control-button detail-button"
+                                onclick="event.stopPropagation()"
+                                aria-label="Detailansicht öffnen"
+                                data-tooltip="Detailansicht dieser Kampagne öffnen">
+                                <svg class="icon icon-sm">
+                                    <use href="#icon-arrow-right"/>
+                                </svg>
+                            </a>
+                            ${campaign.status !== 'not_started' ? `
+                                <div class="countdown-timer ${campaign.status === 'paused' ? 'timer-paused' : ''} ${isManualPause ? 'timer-manual-pause' : ''} ${isAutoPause ? 'timer-auto-pause' : ''}"
+                                     id="timer-${campaign.index}"
+                                     data-next-send="${campaign.next_send_time || ''}"
+                                     data-status="${campaign.status}"
+                                     data-pause-type="${isManualPause ? 'manual' : isAutoPause ? 'auto' : 'none'}"
+                                     data-tooltip="Zeit bis zur nächsten E-Mail - 00:00:00 bedeutet bereit zum Versand. Eingefrorene Timer bedeuten, dass die Kampagne pausiert ist.">
+                                    <svg class="icon icon-sm timer-icon">
+                                        <use href="#icon-hourglass"/>
+                                    </svg>
+                                    <span class="timer-text">--:--:--</span>
+                                </div>
+                                <div class="scheduler-job-timer hidden" id="job-timer-${campaign.index}" data-tooltip="Zeit bis zum nächsten Scheduler-Durchlauf - dann wird diese E-Mail versendet">
+                                    <svg class="icon icon-sm" style="color: var(--color-primary);">
+                                        <use href="#icon-clock"/>
+                                    </svg>
+                                    <span class="job-timer-text">--:--</span>
+                                </div>
+                            ` : ''}
+                            ${campaign.paused_by === 'Manual pause by user' ? `
+                            <div class="pause-reason-container">
+                                <input
+                                    type="text"
+                                    class="pause-reason-input"
+                                    placeholder="Grund für Pausierung..."
+                                    value="${escapeHtml(campaign.pause_reason || '')}"
+                                    onfocus="pauseAutoRefresh()"
+                                    onblur="resumeAutoRefresh(); updatePauseReason(${campaign.index}, this.value)"
+                                    onchange="updatePauseReason(${campaign.index}, this.value)"
+                                    onclick="event.stopPropagation()"
+                                    aria-label="Grund für Pausierung"
+                                    data-tooltip="Optional: Notiz eintragen, warum diese Kampagne pausiert wurde">
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="campaign-progress" data-tooltip="Fortschritt des E-Mail-Versands für diese Kampagne">
+                        <div class="progress-bar" role="progressbar" aria-valuenow="${campaign.progress}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt">
+                            <div class="progress-fill" style="width: ${campaign.progress}%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span>${campaign.sent} / ${campaign.total} gesendet</span>
+                            <span>${campaign.progress}%</span>
+                        </div>
+                    </div>
+
+                    <div class="campaign-details">
+                            <div class="detail-item" data-tooltip="Anzahl der E-Mails, die in dieser Kampagne noch versendet werden müssen">
+                                <span class="detail-label">Verbleibend:</span>
+                                <span class="detail-value">${campaign.remaining} E-Mails</span>
+                            </div>
+                            ${campaign.last_sent ? `
+                            <div class="detail-item" data-tooltip="Zeitpunkt, wann die letzte E-Mail dieser Kampagne versendet wurde">
+                                <span class="detail-label">Letzter Versand:</span>
+                                <time class="detail-value" datetime="${campaign.last_sent}">${escapeHtml(campaign.last_sent)}</time>
+                            </div>
+                            ` : ''}
+                            ${campaign.paused_by && campaign.paused_by !== 'Manual pause by user' ? `
+                            <div class="detail-item paused-by" role="alert" data-tooltip="Diese Kampagne wurde automatisch pausiert. Grund: ${escapeHtml(campaign.pause_reason || campaign.paused_by)}">
+                                <span class="detail-label">
+                                    <svg class="icon icon-sm"><use href="#icon-alert"/></svg>
+                                    Pausiert durch:
+                                </span>
+                                <span class="detail-value">${escapeHtml(campaign.pause_reason || campaign.paused_by)}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+                </article>
+            `;
+            };
+
+            // Baue HTML mit vier Sektionen
+            let html = '';
+
+            // If searching, show all results in one section
+            if (highlightTerm) {
+                html = `
+                    <div class="campaign-section search-results-section">
+                        <h3 class="section-header">Suchergebnisse (${campaigns.length})</h3>
+                        <div class="campaigns-grid">
+                            ${campaigns.map(renderCampaign).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Normal view: separated by status (4 sections)
+                // Reihenfolge: Nicht gestartet, Auto-pausiert, Aktiv, Manuell pausiert
+                let sectionCount = 0;
+
+                // Sektion 1: Nicht gestartete Kampagnen (Grau)
+                if (notStartedCampaigns.length > 0) {
+                    html += `
+                        <div class="campaign-section not-started-section">
+                            <h3 class="section-header">Nicht gestartete Kampagnen (${notStartedCampaigns.length})</h3>
+                            <div class="campaigns-grid">
+                                ${notStartedCampaigns.map(renderCampaign).join('')}
+                            </div>
+                        </div>
+                    `;
+                    sectionCount++;
+                }
+
+                // Trennlinie
+                if (sectionCount > 0 && autoPausedCampaigns.length > 0) {
+                    html += '<div class="section-divider"></div>';
+                }
+
+                // Sektion 2: Auto-pausierte Kampagnen
+                if (autoPausedCampaigns.length > 0) {
+                    html += `
+                        <div class="campaign-section paused-auto-section">
+                            <h3 class="section-header">Automatisch pausierte Kampagnen (${autoPausedCampaigns.length})</h3>
+                            <div class="campaigns-grid">
+                                ${autoPausedCampaigns.map(renderCampaign).join('')}
+                            </div>
+                        </div>
+                    `;
+                    sectionCount++;
+                }
+
+                // Trennlinie
+                if (sectionCount > 0 && activeCampaigns.length > 0) {
+                    html += '<div class="section-divider"></div>';
+                }
+
+                // Sektion 3: Aktive Kampagnen
+                if (activeCampaigns.length > 0) {
+                    html += `
+                        <div class="campaign-section active-section">
+                            <h3 class="section-header">Aktive Kampagnen (${activeCampaigns.length})</h3>
+                            <div class="campaigns-grid">
+                                ${activeCampaigns.map(renderCampaign).join('')}
+                            </div>
+                        </div>
+                    `;
+                    sectionCount++;
+                }
+
+                // Trennlinie
+                if (sectionCount > 0 && manualPausedCampaigns.length > 0) {
+                    html += '<div class="section-divider"></div>';
+                }
+
+                // Sektion 4: Manuell pausierte Kampagnen
+                if (manualPausedCampaigns.length > 0) {
+                    html += `
+                        <div class="campaign-section paused-manual-section">
+                            <h3 class="section-header">Manuell pausierte Kampagnen (${manualPausedCampaigns.length})</h3>
+                            <div class="campaigns-grid">
+                                ${manualPausedCampaigns.map(renderCampaign).join('')}
+                            </div>
+                        </div>
+                    `;
+                    sectionCount++;
+                }
+
+                // Trennlinie
+                if (sectionCount > 0 && blacklistedCampaigns.length > 0) {
+                    html += '<div class="section-divider"></div>';
+                }
+
+                // Sektion 5: Blacklist
+                if (blacklistedCampaigns.length > 0) {
+                    html += `
+                        <div class="campaign-section blacklist-section">
+                            <h3 class="section-header">Blacklist (${blacklistedCampaigns.length})</h3>
+                            <div class="campaigns-grid">
+                                ${blacklistedCampaigns.map(renderCampaign).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            container.innerHTML = html;
+
+            // Tooltips nach DOM-Update initialisieren
+            setTimeout(() => {
+                initTooltips();
+            }, 100);
+        }
+
+        // HTML escaping for security
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Highlight matching text
+        function highlightText(text, term) {
+            if (!term) return text;
+            const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            return text.replace(regex, '<span class="search-highlight">$1</span>');
+        }
+
+        // Filter campaigns based on search term
+        function filterCampaigns(term) {
+            if (!term) {
+                return currentCampaigns;
+            }
+            const lowerTerm = term.toLowerCase();
+            return currentCampaigns.filter(campaign => {
+                const campaignName = `Kampagne ${campaign.index}`.toLowerCase();
+                return campaignName.includes(lowerTerm);
+            });
+        }
+
+        // Toggle campaign card collapse/expand
+        function toggleCampaignCard(campaignId) {
+            // Get the specific campaign card by its unique ID
+            const card = document.getElementById(`campaign-card-${campaignId}`);
+
+            if (!card) {
+                console.error('Card not found for campaign:', campaignId);
+                return;
+            }
+
+            // Check current state
+            const isCurrentlyOpen = card.classList.contains('is-open');
+
+            // Toggle the state
+            if (isCurrentlyOpen) {
+                // Close it
+                card.classList.remove('is-open');
+                expandedCampaigns.delete(campaignId);
+            } else {
+                // Open it
+                card.classList.add('is-open');
+                expandedCampaigns.add(campaignId);
+            }
+
+            // Update aria-expanded for accessibility
+            const header = card.querySelector('.campaign-header-clickable');
+            if (header) {
+                header.setAttribute('aria-expanded', !isCurrentlyOpen ? 'true' : 'false');
+            }
+
+            console.log(`Campaign ${campaignId} is now ${!isCurrentlyOpen ? 'open' : 'closed'}`);
+            console.log('Expanded campaigns:', Array.from(expandedCampaigns));
+        }
+
+        // Handle keyboard navigation for campaign cards
+        function handleCardKeydown(event, campaignId) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleCampaignCard(campaignId);
+            }
+        }
+
+        // Handle search input
+        function handleSearch() {
+            const searchInput = document.getElementById('campaignSearch');
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            searchTerm = searchInput.value.trim();
+            searchActive = searchTerm.length > 0;
+
+            // Show/hide clear button
+            clearBtn.style.display = searchActive ? 'flex' : 'none';
+
+            // Filter and render campaigns
+            const filteredCampaigns = filterCampaigns(searchTerm);
+            renderCampaigns(filteredCampaigns, searchTerm);
+        }
+
+        // Clear search
+        function clearSearch() {
+            const searchInput = document.getElementById('campaignSearch');
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            searchInput.value = '';
+            searchTerm = '';
+            searchActive = false;
+            clearBtn.style.display = 'none';
+
+            // Restore original view
+            renderCampaigns(currentCampaigns, '');
+            searchInput.focus();
+        }
+
+        // Handle Enter key
+        function handleSearchKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const searchInput = document.getElementById('campaignSearch');
+                searchInput.blur(); // Remove focus to "fixate" the search
+            }
+        }
+
+        // Zeitstempel aktualisieren
+        function updateTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const timeElement = document.getElementById('lastUpdate');
+            if (timeElement) {
+                timeElement.textContent = date.toLocaleString('de-DE');
+                timeElement.setAttribute('datetime', date.toISOString());
+            }
+        }
+
+        // Fehler anzeigen
+        function showError() {
+            const container = document.getElementById('campaignsList');
+            container.innerHTML = `
+                <div class="error" role="alert">
+                    <svg class="icon icon-lg"><use href="#icon-alert"/></svg>
+                    <p>Fehler beim Laden der Daten</p>
+                </div>
+            `;
+        }
+
+        // ===== SCHEDULER WARNUNG =====
+        async function checkSchedulerWarning(stats) {
+            const warning = document.getElementById('schedulerWarning');
+            if (!warning) return;
+
+            // Zeige Warnung wenn: Scheduler gestoppt UND aktive Kampagnen > 0
+            if (!schedulerRunning && stats.active > 0) {
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+            }
+        }
+
+        async function startSchedulerFromWarning() {
+            try {
+                const response = await fetch('/api/scheduler/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Scheduler konnte nicht gestartet werden');
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Verstecke Warnung sofort
+                    const warning = document.getElementById('schedulerWarning');
+                    if (warning) warning.classList.add('hidden');
+
+                    // Lade Daten neu
+                    await loadCampaigns();
+
+                    console.log('✅ Scheduler gestartet');
+                } else {
+                    alert('Fehler: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Fehler beim Starten des Schedulers:', error);
+                alert('Scheduler konnte nicht gestartet werden');
+            }
+        }
+
+        // Kampagne pausieren/fortsetzen
+        async function toggleCampaign(campaignId, currentStatus) {
+            try {
+                const response = await fetch(`/api/campaign/${campaignId}/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // SOFORT currentCampaigns lokal aktualisieren für instant UI-Feedback
+                    const campaign = currentCampaigns.find(c => c.index === campaignId);
+                    if (campaign) {
+                        campaign.status = result.new_status;
+                        if (result.new_status === 'paused') {
+                            campaign.paused_by = 'Manual pause by user';
+                            campaign.pause_reason = '';
+                        } else {
+                            campaign.paused_by = null;
+                            campaign.pause_reason = null;
+                        }
+                    }
+
+                    // Dann volle Daten vom Backend laden
+                    await loadCampaigns();
+                } else {
+                    console.error('Fehler beim Toggle:', result.error);
+                    alert('Fehler beim Ändern des Kampagnen-Status');
+                }
+            } catch (error) {
+                console.error('Fehler beim Toggle der Kampagne:', error);
+                alert('Fehler beim Ändern des Kampagnen-Status');
+            }
+        }
+
+        // Kampagne starten (von not_started zu active)
+        async function startCampaign(campaignId) {
+            try {
+                const response = await fetch(`/api/campaign/${campaignId}/start`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // SOFORT currentCampaigns lokal aktualisieren für instant UI-Feedback
+                    const campaign = currentCampaigns.find(c => c.index === campaignId);
+                    if (campaign) {
+                        campaign.status = result.new_status;
+                        campaign.paused_by = null;
+                        campaign.pause_reason = null;
+                    }
+
+                    // Dann volle Daten vom Backend laden
+                    await loadCampaigns();
+                } else {
+                    console.error('Fehler beim Starten:', result.error);
+                    alert('Fehler beim Starten der Kampagne: ' + (result.error || 'Unbekannter Fehler'));
+                }
+            } catch (error) {
+                console.error('Fehler beim Starten der Kampagne:', error);
+                alert('Fehler beim Starten der Kampagne');
+            }
+        }
+
+        async function toggleBlacklist(campaignId, currentStatus) {
+            try {
+                const response = await fetch(`/api/campaign/${campaignId}/blacklist`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Volle Daten vom Backend laden
+                    await loadCampaigns();
+                } else {
+                    console.error('Fehler beim Blacklist-Toggle:', result.error);
+                    alert('Fehler: ' + (result.error || 'Unbekannter Fehler'));
+                }
+            } catch (error) {
+                console.error('Fehler beim Blacklist-Toggle:', error);
+                alert('Fehler beim Ändern der Blacklist');
+            }
+        }
+
+        // Pausierungs-Grund aktualisieren
+        async function updatePauseReason(campaignId, reason) {
+            try {
+                const response = await fetch(`/api/campaign/${campaignId}/pause-reason`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: reason })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    console.error('Fehler beim Speichern des Grundes:', result.error);
+                }
+            } catch (error) {
+                console.error('Fehler beim Speichern des Pausierungs-Grundes:', error);
+            }
+        }
+
+        // ===== COUNTDOWN TIMER =====
+        let timerInterval = null;
+
+        // Hilfsfunktion: Sekunden in lesbaren String umwandeln
+        function formatSeconds(secs) {
+            if (secs <= 0) return '00:00:00';
+            const d = Math.floor(secs / 86400);
+            const h = Math.floor((secs % 86400) / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+            if (d > 0) {
+                return `${d}d ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateCountdownTimers() {
+            // Job-Timer lokal herunterzählen (wird alle 5s vom Backend überschrieben)
+            if (schedulerRunning && nextJobSeconds !== null && nextJobSeconds > 0) {
+                nextJobSeconds--;
+            }
+
+            const timers = document.querySelectorAll('.countdown-timer');
+
+            timers.forEach(timer => {
+                const campaignIndex = parseInt(timer.id.replace('timer-', ''));
+
+                // Hole Status aus currentCampaigns statt DOM (authoritative Quelle)
+                const campaign = currentCampaigns.find(c => c.index === campaignIndex);
+                const status = campaign ? campaign.status : timer.getAttribute('data-status');
+                const pauseType = campaign && campaign.paused_by === 'Manual pause by user' ? 'manual' :
+                                 campaign && campaign.paused_by && campaign.paused_by !== 'Manual pause by user' ? 'auto' :
+                                 timer.getAttribute('data-pause-type');
+
+                const timerText = timer.querySelector('.timer-text');
+
+                if (!timerText) return;
+
+                // Blacklisted
+                if (status === 'blacklisted') {
+                    timerText.textContent = '--:--:--';
+                    timer.classList.remove('timer-ready');
+                    timer.classList.add('timer-frozen', 'timer-blacklisted');
+                    return;
+                }
+
+                // Auto-pausiert (Fehler beim Senden o.ä.)
+                if (pauseType === 'auto') {
+                    timerText.textContent = '--:--:--';
+                    timer.classList.remove('timer-ready');
+                    timer.classList.add('timer-frozen');
+                    return;
+                }
+
+                // Sekunden vom Backend holen (authoritative Quelle)
+                const secs = campaignTimers.get(campaignIndex);
+
+                // null = noch nie gesendet = sofort bereit
+                if (secs === null || secs === undefined) {
+                    timerText.textContent = '00:00:00';
+                    if (!schedulerRunning || status === 'paused') {
+                        timer.classList.add('timer-frozen');
+                        timer.classList.remove('timer-ready');
+                    } else {
+                        timer.classList.add('timer-ready');
+                        timer.classList.remove('timer-frozen');
+                    }
+                    return;
+                }
+
+                // Manuell pausiert oder Scheduler gestoppt: eingefroren anzeigen
+                if (pauseType === 'manual' || status === 'paused' || (status === 'active' && !schedulerRunning)) {
+                    timerText.textContent = secs <= 0 ? '00:00:00' : formatSeconds(secs);
+                    if (secs <= 0) timer.classList.add('timer-ready');
+                    else timer.classList.remove('timer-ready');
+                    timer.classList.add('timer-frozen');
+                    return;
+                }
+
+                // Aktiv UND Scheduler läuft: Countdown läuft
+                if (secs <= 0) {
+                    timerText.textContent = '00:00:00';
+                    timer.classList.add('timer-ready');
+                    timer.classList.remove('timer-frozen');
+                } else {
+                    // Lokal herunterzählen (wird alle 5s vom Backend korrigiert)
+                    campaignTimers.set(campaignIndex, secs - 1);
+                    timerText.textContent = formatSeconds(secs);
+                    timer.classList.remove('timer-ready', 'timer-frozen');
+                }
+
+                // Job-Timer: nur anzeigen wenn Haupt-Timer 00:00:00, aktiv, Scheduler läuft
+                const jobTimer = document.getElementById(`job-timer-${campaignIndex}`);
+                if (jobTimer) {
+                    const isReady = timerText.textContent === '00:00:00';
+                    if (isReady && status === 'active' && schedulerRunning && nextJobSeconds !== null) {
+                        jobTimer.classList.remove('hidden');
+                        const jobTimerText = jobTimer.querySelector('.job-timer-text');
+                        if (jobTimerText) {
+                            const mins = Math.floor(nextJobSeconds / 60);
+                            const s = nextJobSeconds % 60;
+                            jobTimerText.textContent = `→ ${String(mins).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                        }
+                    } else {
+                        jobTimer.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function startTimerUpdates() {
+            // Initial update
+            updateCountdownTimers();
+
+            // Update every second
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            timerInterval = setInterval(updateCountdownTimers, 1000);
+        }
+
+        function stopTimerUpdates() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Auto-Refresh pausieren (z.B. beim Tippen)
+        function pauseAutoRefresh() {
+            isInputFocused = true;
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+        }
+
+        // Auto-Refresh fortsetzen
+        function resumeAutoRefresh() {
+            isInputFocused = false;
+            if (!updateInterval) {
+                updateInterval = setInterval(loadCampaigns, 5000);
+            }
+        }
+
+        // Auto-Refresh starten
+        function startAutoRefresh() {
+            loadCampaigns(); // Sofort laden
+            updateInterval = setInterval(loadCampaigns, 5000); // Alle 5 Sekunden
+        }
+
+        // Theme beim Start anwenden
+        (async () => {
+            try {
+                const r = await fetch('/api/theme');
+                const t = await r.json();
+                currentTheme = t;
+                const colors = t.preset && t.preset !== 'custom' && PRESET_THEMES[t.preset]
+                    ? { ...getPresetColors(t.preset, t.mode), ...(t.custom_colors || {}) }
+                    : (t.custom_colors || {});
+                applyThemeToDOM(colors, t.mode);
+            } catch (e) { /* ignore – CSS-Defaults greifen */ }
+        })();
+
+        // Bei Seitenaufruf starten
+        document.addEventListener('DOMContentLoaded', () => {
+            startAutoRefresh();
+
+            // Initialize search functionality
+            const searchInput = document.getElementById('campaignSearch');
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', handleSearch);
+                searchInput.addEventListener('keydown', handleSearchKeydown);
+                searchInput.addEventListener('focus', pauseAutoRefresh);
+                searchInput.addEventListener('blur', resumeAutoRefresh);
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', clearSearch);
+            }
+        });
+
+        // Cleanup bei Seitenwechsel
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+            stopTimerUpdates();
+        });
+
+        // Pause refresh when tab is not visible (performance optimization)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (updateInterval) {
+                    clearInterval(updateInterval);
+                    updateInterval = null;
+                }
+                stopTimerUpdates();
+            } else {
+                loadCampaigns();
+                updateInterval = setInterval(loadCampaigns, 5000);
+                startTimerUpdates();
+            }
+        });
+
+        // ===== SETTINGS MODAL =====
+
+        // Settings Modal öffnen/schließen
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'flex';
+            loadSchedulerStatus();
+            loadConfig();
+            pauseAutoRefresh();
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+            resumeAutoRefresh();
+        }
+
+        // ===========================================
+        // FARBEN & THEMES
+        // ===========================================
+
+        let currentTheme = { mode: 'auto', preset: 'default', custom_colors: {} };
+
+        // Presets mit Light + Dark Varianten
+        const PRESET_THEMES = {
+            default: {
+                light: { '--color-primary': '#2563eb', '--color-primary-hover': '#1d4ed8', '--color-success': '#0d9488', '--color-success-bg': '#ccfbf1', '--color-warning': '#d97706', '--color-warning-bg': '#fef3c7', '--color-danger': '#dc2626', '--color-danger-bg': '#fee2e2', '--color-neutral': '#64748b', '--border-accent': '#2563eb' },
+                dark:  { '--color-primary': '#60a5fa', '--color-primary-hover': '#93c5fd', '--color-success': '#2dd4bf', '--color-success-bg': '#0d3d37', '--color-warning': '#fbbf24', '--color-warning-bg': '#3d3000', '--color-danger': '#f87171', '--color-danger-bg': '#3d0a0a', '--color-neutral': '#a1a1aa', '--border-accent': '#60a5fa' }
+            },
+            ocean: {
+                light: { '--color-primary': '#0891b2', '--color-primary-hover': '#0e7490', '--color-success': '#0d9488', '--color-success-bg': '#ccfbf1', '--color-warning': '#0284c7', '--color-warning-bg': '#e0f2fe', '--color-danger': '#0369a1', '--color-danger-bg': '#dbeafe', '--color-neutral': '#64748b', '--border-accent': '#0891b2' },
+                dark:  { '--color-primary': '#22d3ee', '--color-primary-hover': '#67e8f9', '--color-success': '#5eead4', '--color-success-bg': '#0a2f2c', '--color-warning': '#38bdf8', '--color-warning-bg': '#0a2030', '--color-danger': '#67e8f9', '--color-danger-bg': '#0a2030', '--color-neutral': '#a1a1aa', '--border-accent': '#22d3ee' }
+            },
+            forest: {
+                light: { '--color-primary': '#16a34a', '--color-primary-hover': '#15803d', '--color-success': '#15803d', '--color-success-bg': '#dcfce7', '--color-warning': '#ca8a04', '--color-warning-bg': '#fef9c3', '--color-danger': '#b45309', '--color-danger-bg': '#fef3c7', '--color-neutral': '#64748b', '--border-accent': '#16a34a' },
+                dark:  { '--color-primary': '#4ade80', '--color-primary-hover': '#86efac', '--color-success': '#86efac', '--color-success-bg': '#052e16', '--color-warning': '#fde047', '--color-warning-bg': '#1c1400', '--color-danger': '#fbbf24', '--color-danger-bg': '#1c0a00', '--color-neutral': '#a1a1aa', '--border-accent': '#4ade80' }
+            },
+            sunset: {
+                light: { '--color-primary': '#ea580c', '--color-primary-hover': '#c2410c', '--color-success': '#d97706', '--color-success-bg': '#fef3c7', '--color-warning': '#dc2626', '--color-warning-bg': '#fee2e2', '--color-danger': '#be123c', '--color-danger-bg': '#ffe4e6', '--color-neutral': '#64748b', '--border-accent': '#ea580c' },
+                dark:  { '--color-primary': '#fb923c', '--color-primary-hover': '#fdba74', '--color-success': '#fcd34d', '--color-success-bg': '#2d1500', '--color-warning': '#fca5a5', '--color-warning-bg': '#2d0000', '--color-danger': '#f87171', '--color-danger-bg': '#2d0000', '--color-neutral': '#a1a1aa', '--border-accent': '#fb923c' }
+            },
+            purple: {
+                light: { '--color-primary': '#7c3aed', '--color-primary-hover': '#6d28d9', '--color-success': '#8b5cf6', '--color-success-bg': '#ede9fe', '--color-warning': '#a78bfa', '--color-warning-bg': '#f5f3ff', '--color-danger': '#9333ea', '--color-danger-bg': '#faf5ff', '--color-neutral': '#64748b', '--border-accent': '#7c3aed' },
+                dark:  { '--color-primary': '#c4b5fd', '--color-primary-hover': '#ddd6fe', '--color-success': '#a78bfa', '--color-success-bg': '#1e0a45', '--color-warning': '#ddd6fe', '--color-warning-bg': '#160a30', '--color-danger': '#f0abfc', '--color-danger-bg': '#1a0a2e', '--color-neutral': '#a1a1aa', '--border-accent': '#c4b5fd' }
+            }
+        };
+
+        // Gibt die richtigen Preset-Farben für den aktuellen Mode zurück
+        function getPresetColors(presetName, mode) {
+            const preset = PRESET_THEMES[presetName];
+            if (!preset) return {};
+            // 'auto' verhält sich wie 'light'
+            return mode === 'dark' ? preset.dark : preset.light;
+        }
+
+        async function openFarbenModal() {
+            document.getElementById('farbenModal').style.display = 'flex';
+            await loadCurrentTheme();
+            pauseAutoRefresh();
+        }
+
+        function closeFarbenModal() {
+            document.getElementById('farbenModal').style.display = 'none';
+            resumeAutoRefresh();
+        }
+
+        async function loadCurrentTheme() {
+            try {
+                const response = await fetch('/api/theme');
+                const theme = await response.json();
+                currentTheme = theme;
+
+                // Update mode buttons
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.mode === theme.mode);
+                });
+
+                // Update preset cards
+                document.querySelectorAll('.preset-card').forEach(card => {
+                    card.classList.toggle('selected', card.dataset.preset === theme.preset);
+                });
+
+                // Show/hide custom colors
+                document.getElementById('customColorsSection').style.display =
+                    theme.preset === 'custom' ? 'block' : 'none';
+
+                // Populate color pickers with current values
+                if (theme.custom_colors) {
+                    if (theme.custom_colors['--color-primary'])
+                        document.getElementById('color-primary').value = theme.custom_colors['--color-primary'];
+                    if (theme.custom_colors['--color-success'])
+                        document.getElementById('color-success').value = theme.custom_colors['--color-success'];
+                    if (theme.custom_colors['--color-warning'])
+                        document.getElementById('color-warning').value = theme.custom_colors['--color-warning'];
+                    if (theme.custom_colors['--color-danger'])
+                        document.getElementById('color-danger').value = theme.custom_colors['--color-danger'];
+                    if (theme.custom_colors['--bg-page'])
+                        document.getElementById('bg-page').value = theme.custom_colors['--bg-page'];
+                    if (theme.custom_colors['--bg-card'])
+                        document.getElementById('bg-card').value = theme.custom_colors['--bg-card'];
+                    if (theme.custom_colors['--text-primary'])
+                        document.getElementById('text-primary').value = theme.custom_colors['--text-primary'];
+                    if (theme.custom_colors['--text-secondary'])
+                        document.getElementById('text-secondary').value = theme.custom_colors['--text-secondary'];
+                }
+
+            } catch (error) {
+                console.error('Fehler beim Laden des Themes:', error);
+            }
+        }
+
+        function setThemeMode(mode) {
+            currentTheme.mode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            if (currentTheme.preset && currentTheme.preset !== 'custom') {
+                currentTheme.custom_colors = getPresetColors(currentTheme.preset, mode);
+            }
+            applyThemeToDOM(currentTheme.custom_colors || {}, mode);
+        }
+
+        function selectPreset(name) {
+            currentTheme.preset = name;
+            currentTheme.custom_colors = getPresetColors(name, currentTheme.mode);
+
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.preset === name);
+            });
+
+            document.getElementById('customColorsSection').style.display = 'none';
+            applyThemeToDOM(currentTheme.custom_colors, currentTheme.mode);
+        }
+
+        function selectCustom() {
+            currentTheme.preset = 'custom';
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.preset === 'custom');
+            });
+            document.getElementById('customColorsSection').style.display = 'block';
+        }
+
+        function updateColor(variable, value) {
+            if (!currentTheme.custom_colors) currentTheme.custom_colors = {};
+            currentTheme.custom_colors[variable] = value;
+            document.documentElement.style.setProperty(variable, value);
+        }
+
+        const DARK_BASE = {
+            '--bg-page': '#09090B', '--bg-card': '#18181B', '--bg-subtle': '#27272A',
+            '--text-primary': '#FAFAFA', '--text-secondary': '#A1A1AA', '--text-tertiary': '#71717A',
+            '--border-default': '#3F3F46', '--border-strong': '#52525B', '--border-accent': '#4A8FF7',
+            '--color-success-bg': '#0D3D37', '--color-warning-bg': '#3D3419', '--color-danger-bg': '#3D1215'
+        };
+        const LIGHT_BASE = {
+            '--bg-page': '#f8fafc', '--bg-card': '#ffffff', '--bg-subtle': '#f1f5f9',
+            '--text-primary': '#1e293b', '--text-secondary': '#64748b', '--text-tertiary': '#94a3b8',
+            '--border-default': '#e2e8f0', '--border-strong': '#cbd5e1', '--border-accent': '#2563eb',
+            '--color-success-bg': '#ccfbf1', '--color-warning-bg': '#fef3c7', '--color-danger-bg': '#fee2e2'
+        };
+        const ALL_THEME_VARS = [
+            '--color-primary', '--color-primary-hover', '--color-success', '--color-success-bg',
+            '--color-warning', '--color-warning-bg', '--color-danger', '--color-danger-bg',
+            '--color-neutral', '--bg-page', '--bg-card', '--bg-subtle',
+            '--text-primary', '--text-secondary', '--text-tertiary',
+            '--border-default', '--border-strong', '--border-accent'
+        ];
+
+        function applyThemeToDOM(colors, mode) {
+            const root = document.documentElement;
+
+            // Bei Auto: alle inline overrides entfernen damit CSS-Regeln greifen
+            if (mode === 'auto') {
+                ALL_THEME_VARS.forEach(v => root.style.removeProperty(v));
+                document.body.classList.remove('theme-light', 'theme-dark');
+                // Preset-Farben trotzdem anwenden
+                Object.entries(colors).forEach(([variable, value]) => {
+                    root.style.setProperty(variable, value);
+                });
+                return;
+            }
+
+            // Light/Dark: Basis-Farben setzen
+            const base = mode === 'dark' ? DARK_BASE : LIGHT_BASE;
+            Object.entries(base).forEach(([k, v]) => root.style.setProperty(k, v));
+
+            // Preset/Custom Farben darüber legen
+            Object.entries(colors).forEach(([variable, value]) => {
+                root.style.setProperty(variable, value);
+            });
+
+            document.body.classList.remove('theme-light', 'theme-dark');
+            if (mode === 'light') document.body.classList.add('theme-light');
+            if (mode === 'dark') document.body.classList.add('theme-dark');
+        }
+
+        async function saveTheme() {
+            try {
+                // Bei Preset: auch die Preset-Farben als custom_colors speichern
+                // (damit Template-Injection beim nächsten Laden korrekt funktioniert)
+                const colorsToSave = currentTheme.preset && currentTheme.preset !== 'custom' && PRESET_THEMES[currentTheme.preset]
+                    ? { ...getPresetColors(currentTheme.preset, currentTheme.mode), ...(currentTheme.custom_colors || {}) }
+                    : (currentTheme.custom_colors || {});
+
+                const payload = { ...currentTheme, custom_colors: colorsToSave };
+
+                const response = await fetch('/api/theme/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Theme gespeichert');
+                    closeFarbenModal();
+                } else {
+                    alert('❌ Fehler: ' + (result.error || 'Unbekannt'));
+                }
+            } catch (error) {
+                alert('❌ Netzwerkfehler');
+                console.error(error);
+            }
+        }
+
+        async function resetTheme() {
+            if (!confirm('Theme auf Default zurücksetzen?')) return;
+            selectPreset('default');
+            setThemeMode('auto');
+            await saveTheme();
+        }
+
+        // ESC-Key Handler für Modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const farbenModal = document.getElementById('farbenModal');
+                const settingsModal = document.getElementById('settingsModal');
+
+                if (farbenModal && farbenModal.style.display === 'flex') {
+                    closeFarbenModal();
+                } else if (settingsModal && settingsModal.style.display === 'flex') {
+                    closeSettings();
+                }
+            }
+        });
+
+        // Scheduler-Steuerung
+        async function startScheduler() {
+            try {
+                const response = await fetch('/api/scheduler/start', { method: 'POST' });
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Scheduler gestartet');
+                    loadSchedulerStatus();
+                    // Lade Kampagnen neu um schedulerRunning zu aktualisieren
+                    await loadCampaigns();
+                } else {
+                    alert('⚠️ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Fehler: ' + error.message);
+            }
+        }
+
+        async function stopScheduler() {
+            try {
+                const response = await fetch('/api/scheduler/stop', { method: 'POST' });
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Scheduler gestoppt');
+                    loadSchedulerStatus();
+                    // Lade Kampagnen neu um schedulerRunning zu aktualisieren
+                    await loadCampaigns();
+                } else {
+                    alert('⚠️ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Fehler: ' + error.message);
+            }
+        }
+
+        async function loadSchedulerStatus() {
+            try {
+                const response = await fetch('/api/scheduler/status');
+                const data = await response.json();
+
+                const statusText = document.getElementById('schedulerStatusText');
+                if (statusText) {
+                    statusText.textContent = data.scheduler_running ? '🟢 Läuft' : '🔴 Gestoppt';
+                }
+
+                // Jobs anzeigen
+                const jobsInfo = document.getElementById('jobsInfo');
+                if (jobsInfo && data.jobs && data.jobs.length > 0) {
+                    const jobsHtml = data.jobs.map(job => {
+                        const nextRun = job.next_run_time ?
+                            new Date(job.next_run_time).toLocaleString('de-DE') :
+                            'Nicht geplant';
+                        return `<div><strong>${job.id}:</strong> Nächster Run: ${nextRun}</div>`;
+                    }).join('');
+                    jobsInfo.innerHTML = jobsHtml;
+                } else if (jobsInfo) {
+                    jobsInfo.innerHTML = '<div>Keine aktiven Jobs</div>';
+                }
+            } catch (error) {
+                console.error('Fehler beim Laden des Scheduler-Status:', error);
+            }
+        }
+
+        // Manuelle Aktionen
+        async function manualResponseCheck() {
+            try {
+                const response = await fetch('/api/actions/check-responses', { method: 'POST' });
+                const result = await response.json();
+                alert('✅ ' + result.message);
+                loadCampaigns();
+            } catch (error) {
+                alert('❌ Fehler: ' + error.message);
+            }
+        }
+
+        async function manualEmailSend() {
+            try {
+                const response = await fetch('/api/actions/send-emails', { method: 'POST' });
+                const result = await response.json();
+                alert(`✅ ${result.message}\nE-Mails gesendet: ${result.emails_sent}`);
+                loadCampaigns();
+            } catch (error) {
+                alert('❌ Fehler: ' + error.message);
+            }
+        }
+
+        // Config laden und speichern
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+
+                const totalSecs = config.WAIT_SECONDS_BEFORE_NEXT || (config.WAIT_DAYS_BEFORE_NEXT || 3) * 86400;
+                document.getElementById('waitDays').value = Math.floor(totalSecs / 86400);
+                document.getElementById('waitHours').value = Math.floor((totalSecs % 86400) / 3600);
+                document.getElementById('waitMinutes').value = Math.floor((totalSecs % 3600) / 60);
+                document.getElementById('waitSeconds').value = totalSecs % 60;
+                document.getElementById('checkInterval').value = config.EMAIL_CHECK_INTERVAL_MINUTES || 5;
+                document.getElementById('sendInterval').value = config.EMAIL_SEND_INTERVAL_MINUTES || 60;
+            } catch (error) {
+                console.error('Fehler beim Laden der Config:', error);
+            }
+        }
+
+        async function saveConfig(event) {
+            event.preventDefault();
+
+            const d = parseInt(document.getElementById('waitDays').value) || 0;
+            const h = parseInt(document.getElementById('waitHours').value) || 0;
+            const m = parseInt(document.getElementById('waitMinutes').value) || 0;
+            const s = parseInt(document.getElementById('waitSeconds').value) || 0;
+            const config = {
+                WAIT_SECONDS_BEFORE_NEXT: d * 86400 + h * 3600 + m * 60 + s,
+                EMAIL_CHECK_INTERVAL_MINUTES: parseInt(document.getElementById('checkInterval').value),
+                EMAIL_SEND_INTERVAL_MINUTES: parseInt(document.getElementById('sendInterval').value)
+            };
+
+            try {
+                const response = await fetch('/api/config/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    const restartMsg = result.scheduler_restarted ? ' (Scheduler neu gestartet)' : '';
+                    alert('✅ Konfiguration gespeichert' + restartMsg);
+                } else {
+                    alert('❌ Fehler: ' + (result.error || 'Unbekannter Fehler'));
+                }
+            } catch (error) {
+                alert('❌ Fehler: ' + error.message);
+            }
+        }
+
+        // Kampagne hinzufügen
+        async function addCampaign(event) {
+            event.preventDefault();
+
+            const csvFile = document.getElementById('csvFile').value.trim();
+
+            try {
+                const response = await fetch('/api/campaign/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ csv_file: csvFile })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert(`✅ Kampagne ${result.campaign_id} hinzugefügt`);
+                    document.getElementById('addCampaignForm').reset();
+                    loadCampaigns();
+                } else {
+                    alert('❌ Fehler: ' + (result.error || 'Unbekannter Fehler'));
+                }
+            } catch (error) {
+                alert('❌ Fehler: ' + error.message);
+            }
+        }
+
+        // ESC-Key zum Schließen
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('settingsModal');
+                if (modal && modal.style.display === 'flex') {
+                    closeSettings();
+                }
+            }
+        });
+
+        // ===== EIGENSTÄNDIGES TOOLTIP SYSTEM =====
+        const tooltipTimers = new Map(); // Speichert Timer pro Element
+        let tooltipElement = null; // Das zentrale Tooltip-DOM-Element
+        let currentTooltipTarget = null; // Aktuelles Element mit Tooltip
+
+        // Erstelle das zentrale Tooltip-Element
+        function createTooltipElement() {
+            if (tooltipElement) return;
+
+            tooltipElement = document.createElement('div');
+            tooltipElement.className = 'custom-tooltip';
+            tooltipElement.style.cssText = `
+                position: fixed;
+                background: var(--text-primary);
+                color: var(--bg-card);
+                padding: 12px 16px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 1.5;
+                text-align: center;
+                white-space: normal;
+                word-wrap: break-word;
+                max-width: 320px;
+                min-width: 200px;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.95);
+                z-index: 99999;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.2s ease;
+            `;
+            document.body.appendChild(tooltipElement);
+        }
+
+        function positionTooltip(element, text) {
+            if (!tooltipElement) return;
+
+            // Setze Text
+            tooltipElement.textContent = text;
+            tooltipElement.style.opacity = '0';
+            tooltipElement.style.display = 'block';
+
+            // Warte kurz damit Browser das Layout berechnen kann
+            requestAnimationFrame(() => {
+                const elementRect = element.getBoundingClientRect();
+                const tooltipRect = tooltipElement.getBoundingClientRect();
+
+                // Berechne Position (zentriert über dem Element)
+                let left = elementRect.left + (elementRect.width / 2) - (tooltipRect.width / 2);
+                let top = elementRect.top - tooltipRect.height - 12; // 12px Abstand
+
+                // Viewport-Grenzen prüfen und anpassen
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+                const padding = 10;
+
+                // Horizontale Anpassung
+                if (left < padding) {
+                    left = padding;
+                } else if (left + tooltipRect.width > viewportWidth - padding) {
+                    left = viewportWidth - tooltipRect.width - padding;
+                }
+
+                // Vertikale Anpassung (wenn nicht genug Platz oben, zeige unten)
+                if (top < padding) {
+                    top = elementRect.bottom + 12;
+                }
+
+                // Setze finale Position
+                tooltipElement.style.left = `${left}px`;
+                tooltipElement.style.top = `${top}px`;
+                tooltipElement.style.opacity = '1';
+            });
+        }
+
+        function showTooltip(element) {
+            const tooltipText = element.getAttribute('data-tooltip');
+            if (!tooltipText) return;
+
+            currentTooltipTarget = element;
+            positionTooltip(element, tooltipText);
+
+            // Pausiere Auto-Refresh während Tooltip sichtbar ist
+            pauseAutoRefresh();
+        }
+
+        function hideTooltip(element) {
+            if (tooltipElement) {
+                tooltipElement.style.opacity = '0';
+                setTimeout(() => {
+                    if (tooltipElement) {
+                        tooltipElement.style.display = 'none';
+                    }
+                }, 200);
+            }
+
+            currentTooltipTarget = null;
+
+            // Reaktiviere Auto-Refresh wenn Tooltip versteckt wird
+            resumeAutoRefresh();
+        }
+
+        function initTooltips() {
+            // Alle Elemente mit data-tooltip Attribut die noch nicht initialisiert sind
+            const tooltipElements = document.querySelectorAll('[data-tooltip]:not([data-tooltip-init])');
+
+            if (tooltipElements.length > 0) {
+                console.log(`[Tooltip] Initialisiere ${tooltipElements.length} neue Tooltip-Elemente`);
+            }
+
+            tooltipElements.forEach(element => {
+                // Markiere als initialisiert um Duplikate zu vermeiden
+                element.setAttribute('data-tooltip-init', 'true');
+
+                element.addEventListener('mouseenter', (e) => {
+                    // Stoppe alle anderen Tooltips
+                    tooltipTimers.forEach((timer, el) => {
+                        clearTimeout(timer);
+                        hideTooltip(el);
+                    });
+                    tooltipTimers.clear();
+
+                    // Starte 3-Sekunden Timer für dieses Element (kürzer als Auto-Refresh)
+                    const timer = setTimeout(() => {
+                        showTooltip(element);
+                        tooltipTimers.delete(element);
+                    }, 3000);
+
+                    tooltipTimers.set(element, timer);
+                });
+
+                element.addEventListener('mouseleave', (e) => {
+                    // Prüfe ob die Maus wirklich das Element verlassen hat (nicht nur zu einem Kind-Element)
+                    if (e.relatedTarget && element.contains(e.relatedTarget)) {
+                        return;
+                    }
+
+                    // Stoppe Timer und verstecke Tooltip für dieses Element
+                    const timer = tooltipTimers.get(element);
+                    if (timer) {
+                        clearTimeout(timer);
+                        tooltipTimers.delete(element);
+                    }
+                    hideTooltip(element);
+                });
+
+                // Verstecke Tooltip bei Klick
+                element.addEventListener('click', (e) => {
+                    const timer = tooltipTimers.get(element);
+                    if (timer) {
+                        clearTimeout(timer);
+                        tooltipTimers.delete(element);
+                    }
+                    hideTooltip(element);
+                });
+            });
+        }
+
+        // Initialisiere Tooltips nach DOM-Load
+        document.addEventListener('DOMContentLoaded', () => {
+            createTooltipElement();
+            initTooltips();
+        });
+
+        // Aktualisiere Tooltip-Position bei Scroll oder Resize
+        window.addEventListener('scroll', () => {
+            if (currentTooltipTarget && tooltipElement && tooltipElement.style.opacity === '1') {
+                const tooltipText = currentTooltipTarget.getAttribute('data-tooltip');
+                positionTooltip(currentTooltipTarget, tooltipText);
+            }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            if (currentTooltipTarget && tooltipElement && tooltipElement.style.opacity === '1') {
+                const tooltipText = currentTooltipTarget.getAttribute('data-tooltip');
+                positionTooltip(currentTooltipTarget, tooltipText);
+            }
+        });
+
+        // Observer für dynamisch hinzugefügte Elemente
+        const tooltipObserver = new MutationObserver((mutations) => {
+            // Prüfe ob neue Elemente mit data-tooltip hinzugefügt wurden
+            let hasNewTooltips = false;
+            mutations.forEach(mutation => {
+                if (mutation.addedNodes.length > 0) {
+                    mutation.addedNodes.forEach(node => {
+                        if (node.nodeType === 1) {
+                            // Prüfe ob das Element selbst oder Kindelemente data-tooltip haben
+                            if (node.hasAttribute && node.hasAttribute('data-tooltip') && !node.hasAttribute('data-tooltip-init')) {
+                                hasNewTooltips = true;
+                            } else if (node.querySelector) {
+                                const newTooltips = node.querySelectorAll('[data-tooltip]:not([data-tooltip-init])');
+                                if (newTooltips.length > 0) {
+                                    hasNewTooltips = true;
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Nur initialisieren wenn wirklich neue Tooltips gefunden wurden
+            if (hasNewTooltips) {
+                initTooltips();
+            }
+        });
+
+        // Beobachte Änderungen im campaignsList Container
+        document.addEventListener('DOMContentLoaded', () => {
+            const campaignsList = document.getElementById('campaignsList');
+            if (campaignsList) {
+                tooltipObserver.observe(campaignsList, {
+                    childList: true,
+                    subtree: true
+                });
+            }
+        });
+
+        // ============================================================
+        // BOUNDING BOX STRATEGY – Step 4
+        // After each accordion open/close animation (280ms), measure
+        // the wrapper's actual pixel height and add a padding-bottom
+        // correction so the total height is a strict multiple of 8px.
+        // This keeps the vertical rhythm (baseline grid) intact for all
+        // content that follows the expanded card.
+        // ============================================================
+
+        /**
+         * Snap an expanded campaign card's wrapper height to the
+         * nearest 8pt (8px) boundary by adding a padding-bottom
+         * correction of 0–7 px.
+         * @param {string|number} campaignId
+         */
+        function snapCardToBoundingBox(campaignId) {
+            const UNIT = 8; // px – must match --baseline CSS variable
+            const card = document.getElementById(`campaign-card-${campaignId}`);
+            if (!card) return;
+
+            const wrapper = card.querySelector('.campaign-details-wrapper');
+            if (!wrapper) return;
+
+            // Remove any previous correction first so we measure true height
+            wrapper.style.paddingBottom = '';
+
+            if (!card.classList.contains('is-open')) {
+                // Closing: no correction needed
+                return;
+            }
+
+            // Measure after layout settles
+            requestAnimationFrame(() => {
+                const wrapperH = wrapper.getBoundingClientRect().height;
+                if (wrapperH === 0) return;
+
+                // Snap UP to next 8px boundary
+                const snapped    = Math.ceil(wrapperH / UNIT) * UNIT;
+                const correction = snapped - wrapperH;
+
+                // Only apply if correction is a real sub-unit gap (0 < Δ < 8px)
+                // Avoid adding 8px when height is already perfectly on-grid.
+                if (correction > 0.5 && correction < UNIT) {
+                    wrapper.style.paddingBottom = `${Math.round(correction)}px`;
+                }
+
+                // Refresh column overlay if debug is active
+                if (typeof updateGridColumnOverlay === 'function') {
+                    updateGridColumnOverlay();
+                }
+            });
+        }
+
+        // ============================================================
+        // GRID VISUALIZER v2
+        // ─────────────────────────────────────────────────────────
+        // Features:
+        //  • 5 grid modes: 4 | 8 | 16 | 24 | 32 px
+        //    each with its own colour (purple/red/blue/green/amber)
+        //    and dual-layer gradient (sub-unit + major unit)
+        //  • SCROLL-ANCHORED rows: background-position-y is
+        //    recomputed on every scroll event so grid lines stay
+        //    locked to the document origin (the header top edge),
+        //    not the viewport – they "travel with" the content.
+        //  • Columns: 12-col layout grid, recomputed from
+        //    container.getBoundingClientRect() on resize/scroll.
+        //  • Snap-Check: scans key elements in the live DOM,
+        //    measures top + height % gridSize, adds CSS outline:
+        //      .grid-snap-ok   → delta 0 px   (green)
+        //      .grid-snap-warn → delta 1-3 px (orange)
+        //      .grid-snap-err  → delta 4+ px  (red)
+        //    Outlines use CSS `outline` (not border) so they have
+        //    ZERO layout impact. Stats bar shows ok/warn/err count.
+        // ============================================================
+
+        (function GridVisualizer() {
+            // ── Constants ──────────────────────────────────────────
+            const COLS    = 12;
+            const GUTTER  = 24; // px, matches --grid-gutter
+
+            // Row colours [minor, major] per grid size
+            // Minor = the dense lines; major = every Nth line (4× grid)
+            const MODE_CFG = {
+                4:  { minor: 'rgba(168,85,247,0.20)', major: 'rgba(168,85,247,0.40)', majorMult: 4  },
+                8:  { minor: 'rgba(220,38,38, 0.20)', major: 'rgba(220,38,38, 0.40)', majorMult: 4  },
+                16: { minor: 'rgba(37,99,235, 0.18)', major: 'rgba(37,99,235, 0.38)', majorMult: 4  },
+                24: { minor: 'rgba(5,150,105, 0.18)', major: 'rgba(5,150,105, 0.38)', majorMult: 3  },
+                32: { minor: 'rgba(217,119,6, 0.22)', major: 'rgba(217,119,6, 0.45)', majorMult: 2  },
+            };
+
+            // Snap-check: which element types to audit
+            const SNAP_TARGETS = [
+                '.campaign-card', '.stat-card', '.header',
+                '.control-button', '.countdown-timer',
+                '.section-header', '.detail-item',
+                '.progress-bar', '.search-input', '.search-container',
+            ];
+
+            // ── State ──────────────────────────────────────────────
+            let isActive       = false;
+            let currentMode    = 8;    // px
+            let snapActive     = false;
+            let snapTimer      = null;
+            let gridOriginY    = 0;    // document-space Y of first grid anchor
+            let gridOriginX    = 0;    // document-space X of first grid anchor (container left)
+
+            // ── Row layer helpers ──────────────────────────────────
+
+            /** Build the CSS repeating-gradient string for the row layer */
+            function buildRowGradient(size) {
+                const cfg       = MODE_CFG[size] || MODE_CFG[8];
+                const majorSize = size * cfg.majorMult;
+                // Minor lines (every `size` px)
+                const minorGrad = [
+                    `repeating-linear-gradient(to bottom,`,
+                    `  transparent 0px, transparent ${size - 1}px,`,
+                    `  ${cfg.minor} ${size - 1}px, ${cfg.minor} ${size}px`,
+                    `)`
+                ].join('\n');
+                // Major lines (every majorSize px) – slightly thicker/darker
+                const majorGrad = [
+                    `repeating-linear-gradient(to bottom,`,
+                    `  transparent 0px, transparent ${majorSize - 1}px,`,
+                    `  ${cfg.major} ${majorSize - 1}px, ${cfg.major} ${majorSize}px`,
+                    `)`
+                ].join('\n');
+                return { image: `${majorGrad}, ${minorGrad}`, size: `100% ${majorSize}px, 100% ${size}px` };
+            }
+
+            /** Apply gradient to row layer */
+            function applyRowLayer() {
+                const rowsEl = document.getElementById('gridDebugRows');
+                if (!rowsEl) return;
+                const g = buildRowGradient(currentMode);
+                rowsEl.style.backgroundImage = g.image;
+                rowsEl.style.backgroundSize  = g.size;
+                updateRowScroll(); // position anchor
+            }
+
+            /** Build the CSS repeating-gradient string for the VERTICAL layer */
+            function buildVertGradient(size) {
+                const cfg       = MODE_CFG[size] || MODE_CFG[8];
+                const majorSize = size * cfg.majorMult;
+                // Minor lines (every `size` px horizontally)
+                const minorGrad = [
+                    `repeating-linear-gradient(to right,`,
+                    `  transparent 0px, transparent ${size - 1}px,`,
+                    `  ${cfg.minor} ${size - 1}px, ${cfg.minor} ${size}px`,
+                    `)`
+                ].join('\n');
+                // Major lines (every majorSize px)
+                const majorGrad = [
+                    `repeating-linear-gradient(to right,`,
+                    `  transparent 0px, transparent ${majorSize - 1}px,`,
+                    `  ${cfg.major} ${majorSize - 1}px, ${cfg.major} ${majorSize}px`,
+                    `)`
+                ].join('\n');
+                return { image: `${majorGrad}, ${minorGrad}`, size: `${majorSize}px 100%, ${size}px 100%` };
+            }
+
+            /** Apply gradient to vertical layer */
+            function applyVertLayer() {
+                const vertsEl = document.getElementById('gridDebugVerts');
+                if (!vertsEl) return;
+                const g = buildVertGradient(currentMode);
+                vertsEl.style.backgroundImage = g.image;
+                vertsEl.style.backgroundSize  = g.size;
+                updateVertScroll(); // position anchor
+            }
+
+            /**
+             * Shift background-position-y so grid lines stay anchored
+             * to the document (gridOriginY) regardless of scroll offset.
+             *
+             * Formula:
+             *   offset = ((gridOriginY - scrollY) mod gridSize + gridSize) mod gridSize
+             *
+             * At scrollY=0:   lines appear at gridOriginY, gridOriginY+N*size, …
+             * At scrollY=Δ:   same document positions, new viewport positions.
+             */
+            function updateRowScroll() {
+                const rowsEl = document.getElementById('gridDebugRows');
+                if (!rowsEl || !isActive) return;
+
+                const size   = currentMode;
+                const scroll = window.scrollY;
+
+                // Anchor: offset from viewport top that places first line at gridOriginY
+                const rawOffset = (gridOriginY - scroll) % size;
+                // JS modulo can be negative – force positive
+                const offset    = ((rawOffset % size) + size) % size;
+
+                // Apply to both gradient layers simultaneously
+                rowsEl.style.backgroundPositionY = `${offset}px, ${offset}px`;
+            }
+
+            /**
+             * Shift background-position-x so VERTICAL grid lines stay anchored
+             * to the document (gridOriginX) regardless of horizontal scroll.
+             *
+             * Same formula as updateRowScroll but for X axis.
+             */
+            function updateVertScroll() {
+                const vertsEl = document.getElementById('gridDebugVerts');
+                if (!vertsEl || !isActive) return;
+
+                const size   = currentMode;
+                const scroll = window.scrollX;
+
+                // Anchor: offset from viewport left that places first line at gridOriginX
+                const rawOffset = (gridOriginX - scroll) % size;
+                // JS modulo can be negative – force positive
+                const offset    = ((rawOffset % size) + size) % size;
+
+                // Apply to both gradient layers simultaneously
+                vertsEl.style.backgroundPositionX = `${offset}px, ${offset}px`;
+            }
+
+            // ── Column layer helper ────────────────────────────────
+
+            /** Compute container position and paint 12-column gradient */
+            function updateColumnOverlay() {
+                const colsEl    = document.getElementById('gridDebugCols');
+                const container = document.querySelector('.container');
+                if (!colsEl || !container || !isActive) return;
+
+                const rect = container.getBoundingClientRect();
+                const colW = (rect.width - (COLS - 1) * GUTTER) / COLS;
+                if (colW <= 0) return;
+
+                const COL_COLOR = 'rgba(37,99,235,0.07)';
+                const stops = [`transparent 0px`];
+                if (rect.left > 0) stops.push(`transparent ${rect.left}px`);
+
+                let x = rect.left;
+                for (let i = 0; i < COLS; i++) {
+                    const s = x, e = x + colW;
+                    stops.push(`${COL_COLOR} ${s}px`, `${COL_COLOR} ${e}px`);
+                    x = e + GUTTER;
+                    stops.push(
+                        `transparent ${e}px`,
+                        `transparent ${i < COLS - 1 ? x : 9999}px`
+                    );
+                }
+                colsEl.style.backgroundImage = `linear-gradient(to right, ${stops.join(',')})`;
+            }
+
+            // ── Snap-check ─────────────────────────────────────────
+
+            function clearSnap() {
+                document.querySelectorAll('.grid-snap-ok,.grid-snap-warn,.grid-snap-err')
+                    .forEach(el => {
+                        el.classList.remove('grid-snap-ok', 'grid-snap-warn', 'grid-snap-err');
+                    });
+                // Remove margin-box overlays
+                document.querySelectorAll('.margin-box-overlay').forEach(el => el.remove());
+                const stats = document.getElementById('gridSnapStats');
+                if (stats) stats.textContent = '';
+            }
+
+            function runSnap() {
+                if (!snapActive || !isActive) return;
+                clearSnap();
+
+                const size  = currentMode;
+                let ok = 0, warn = 0, err = 0;
+
+                console.group(`🔍 Grid Snap Check (${size}px mode) — with MARGINS`);
+                console.log(`Grid Origin: Y=${gridOriginY}px, X=${gridOriginX}px`);
+                console.log(`Strategy: "Internal ≤ External" — measuring occupied space (margin + element + margin)`);
+
+                SNAP_TARGETS.forEach(sel => {
+                    const elements = document.querySelectorAll(sel);
+                    if (elements.length === 0) return;
+
+                    console.groupCollapsed(`${sel} (${elements.length} elements)`);
+
+                    elements.forEach((el, idx) => {
+                        const r = el.getBoundingClientRect();
+                        if (r.height < 1) return; // invisible, skip
+
+                        // Get computed margins
+                        const computed = window.getComputedStyle(el);
+                        const marginTop = parseFloat(computed.marginTop) || 0;
+                        const marginBottom = parseFloat(computed.marginBottom) || 0;
+
+                        // Absolute Y in document space
+                        const absTop = r.top + window.scrollY;
+                        // Absolute Y of margin-box top edge
+                        const absMarginTop = absTop - marginTop;
+                        // Relative to our grid origin
+                        const relTop = absTop - gridOriginY;
+                        const relMarginTop = absMarginTop - gridOriginY;
+
+                        // Delta for element top edge
+                        const topDelta = Math.round(relTop % size);
+                        const snapTop  = Math.min(topDelta, size - topDelta);
+
+                        // Delta for margin-box top edge
+                        const marginTopDelta = Math.round(relMarginTop % size);
+                        const snapMarginTop = Math.min(marginTopDelta, size - marginTopDelta);
+
+                        // Delta for element height
+                        const hDelta   = Math.round(r.height % size);
+                        const snapH    = Math.min(hDelta, size - hDelta);
+
+                        // Total occupied space (margin-top + element + margin-bottom)
+                        const occupiedSpace = marginTop + r.height + marginBottom;
+                        const occupiedDelta = Math.round(occupiedSpace % size);
+                        const snapOccupied = Math.min(occupiedDelta, size - occupiedDelta);
+
+                        // Worst case: check margin-box alignment AND occupied space
+                        const worst = Math.max(snapMarginTop, snapOccupied);
+
+                        let status, cssClass;
+                        if (worst === 0)      { status = '✓ ON-GRID'; cssClass = 'grid-snap-ok';   ok++;   }
+                        else if (worst <= 3)  { status = '~ WARN';    cssClass = 'grid-snap-warn'; warn++; }
+                        else                  { status = '✗ ERROR';   cssClass = 'grid-snap-err';  err++;  }
+
+                        el.classList.add(cssClass);
+
+                        // Create visual margin-box overlay
+                        if (marginTop > 0 || marginBottom > 0) {
+                            const overlay = document.createElement('div');
+                            overlay.className = 'margin-box-overlay';
+                            overlay.style.cssText = `
+                                position: absolute;
+                                left: ${r.left + window.scrollX}px;
+                                top: ${absMarginTop}px;
+                                width: ${r.width}px;
+                                height: ${occupiedSpace}px;
+                                border: 1px dashed rgba(147, 51, 234, 0.5);
+                                background: rgba(147, 51, 234, 0.05);
+                                pointer-events: none;
+                                z-index: 8998;
+                                box-sizing: border-box;
+                            `;
+                            document.body.appendChild(overlay);
+                        }
+
+                        // Log detailed info for non-perfect elements
+                        if (worst > 0) {
+                            console.log(
+                                `[${idx}] ${status} | ` +
+                                `margin-box-top: ${Math.round(relMarginTop)}px (Δ${snapMarginTop}px) | ` +
+                                `element-top: ${Math.round(relTop)}px (Δ${snapTop}px) | ` +
+                                `height: ${Math.round(r.height)}px (Δ${snapH}px) | ` +
+                                `margins: ${Math.round(marginTop)}px / ${Math.round(marginBottom)}px | ` +
+                                `occupied: ${Math.round(occupiedSpace)}px (Δ${snapOccupied}px) | ` +
+                                `worst: ${worst}px`,
+                                el
+                            );
+                        }
+                    });
+
+                    console.groupEnd();
+                });
+
+                console.log(`Summary: ✓${ok} ~${warn} ✗${err}`);
+                console.groupEnd();
+
+                const stats = document.getElementById('gridSnapStats');
+                if (stats) {
+                    stats.innerHTML =
+                        `<span style="color:#059669">✓${ok}</span> ` +
+                        `<span style="color:#d97706">~${warn}</span> ` +
+                        `<span style="color:#dc2626">✗${err}</span>`;
+                }
+            }
+
+            function scheduleSnap() {
+                if (!snapActive) return;
+                clearTimeout(snapTimer);
+                snapTimer = setTimeout(runSnap, 120);
+            }
+
+            // ── Panel positioning ──────────────────────────────────
+
+            function positionPanel() {
+                const btn   = document.getElementById('gridDebugBtn');
+                const panel = document.getElementById('gridDebugPanel');
+                if (!btn || !panel) return;
+                const r = btn.getBoundingClientRect();
+                panel.style.top   = `${Math.round(r.bottom + 8)}px`;
+                panel.style.right = `${Math.round(window.innerWidth - r.right)}px`;
+            }
+
+            // ── Mode label ─────────────────────────────────────────
+
+            function updateModeLabel() {
+                const lbl = document.getElementById('gridModeLabel');
+                if (lbl) lbl.textContent = `${currentMode}px`;
+            }
+
+            // ── Public API (attached to window) ───────────────────
+
+            window.toggleGridDebug = function() {
+                isActive = !isActive;
+
+                const overlay = document.getElementById('gridOverlay');
+                const panel   = document.getElementById('gridDebugPanel');
+                const btn     = document.getElementById('gridDebugBtn');
+                if (!overlay || !btn) return;
+
+                overlay.classList.toggle('is-visible', isActive);
+                btn.classList.toggle('is-active', isActive);
+                btn.setAttribute('aria-pressed', String(isActive));
+                btn.querySelector('span').textContent = isActive ? 'Grid: ON' : 'Grid';
+
+                if (panel) {
+                    panel.classList.toggle('is-visible', isActive);
+                    if (isActive) positionPanel();
+                }
+
+                if (isActive) {
+                    // Measure grid origin from the header top edge and container left edge
+                    const hdr = document.querySelector('.header');
+                    const container = document.querySelector('.container');
+                    gridOriginY = hdr
+                        ? Math.round(hdr.getBoundingClientRect().top + window.scrollY)
+                        : 0;
+                    gridOriginX = container
+                        ? Math.round(container.getBoundingClientRect().left + window.scrollX)
+                        : 0;
+
+                    applyRowLayer();
+                    applyVertLayer();
+                    updateColumnOverlay();
+                    if (snapActive) runSnap();
+                } else {
+                    clearSnap();
+                    snapActive = false;
+                    const snapBtn = document.getElementById('snapCheckBtn');
+                    if (snapBtn) snapBtn.classList.remove('snap-active');
+                    const stats = document.getElementById('gridSnapStats');
+                    if (stats) stats.textContent = '';
+                }
+            };
+
+            window.setGridMode = function(px) {
+                currentMode = px;
+                updateModeLabel();
+
+                // Update button active state
+                document.querySelectorAll('[data-grid-px]').forEach(b => {
+                    b.classList.toggle('is-active', parseInt(b.dataset.gridPx) === px);
+                });
+
+                if (isActive) {
+                    applyRowLayer();
+                    applyVertLayer();
+                    if (snapActive) runSnap();
+                }
+            };
+
+            window.toggleSnapCheck = function() {
+                snapActive = !snapActive;
+                const btn = document.getElementById('snapCheckBtn');
+                if (btn) btn.classList.toggle('snap-active', snapActive);
+
+                if (snapActive && isActive) runSnap();
+                else clearSnap();
+            };
+
+            // Expose for use by snapCardToBoundingBox
+            window.updateGridColumnOverlay = updateColumnOverlay;
+
+            // ── Event listeners ────────────────────────────────────
+
+            window.addEventListener('scroll', () => {
+                if (!isActive) return;
+                updateRowScroll();
+                updateVertScroll();
+                updateColumnOverlay();
+                scheduleSnap();
+            }, { passive: true });
+
+            window.addEventListener('resize', () => {
+                if (!isActive) return;
+                positionPanel();
+                applyRowLayer();
+                applyVertLayer();
+                updateColumnOverlay();
+                scheduleSnap();
+            }, { passive: true });
+
+        })();
+
+        // ============================================================
+        // Patch toggleCampaignCard to trigger bounding-box snap
+        // after the 280ms CSS animation completes.
+        // ============================================================
+        const _originalToggle = toggleCampaignCard;
+        toggleCampaignCard = function(campaignId) {
+            _originalToggle(campaignId);
+            // Wait for CSS transition to finish (280ms) + small buffer
+            setTimeout(() => snapCardToBoundingBox(campaignId), 300);
+        };
+    </script>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="closeSettings()"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>Einstellungen & Steuerung</h2>
+                <button class="modal-close" onclick="closeSettings()" aria-label="Schließen">×</button>
+            </header>
+            <div class="modal-body">
+                <!-- Section 1: Scheduler-Steuerung -->
+                <section class="settings-section">
+                    <h3>Scheduler</h3>
+                    <div class="status-display" data-tooltip="Aktueller Status des Schedulers - läuft oder gestoppt">
+                        <span>Status:</span>
+                        <span id="schedulerStatusText">Lädt...</span>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="startScheduler()" data-tooltip="Scheduler starten - automatischer E-Mail-Versand und Response-Checks werden aktiviert">Starten</button>
+                        <button class="btn-secondary" onclick="stopScheduler()" data-tooltip="Scheduler stoppen - alle automatischen Prozesse werden pausiert">Stoppen</button>
+                    </div>
+                    <div id="jobsInfo" class="jobs-info"></div>
+                </section>
+
+                <!-- Section 2: Manuelle Aktionen -->
+                <section class="settings-section">
+                    <h3>Manuelle Aktionen</h3>
+                    <button class="btn-action" onclick="manualResponseCheck()" data-tooltip="E-Mail-Postfach manuell auf Antworten überprüfen - pausiert Kampagnen bei Antworten">
+                        <svg class="icon"><use href="#icon-mail"/></svg>
+                        Response-Check durchführen
+                    </button>
+                    <button class="btn-action" onclick="manualEmailSend()" data-tooltip="E-Mail-Versand manuell auslösen - versendet alle fälligen E-Mails sofort">
+                        <svg class="icon"><use href="#icon-send"/></svg>
+                        E-Mails jetzt senden
+                    </button>
+                </section>
+
+                <!-- Section 3: Timer-Konfiguration -->
+                <section class="settings-section">
+                    <h3>Timer-Konfiguration</h3>
+                    <form id="configForm" onsubmit="saveConfig(event)">
+                        <div class="form-group">
+                            <label data-tooltip="Wartezeit zwischen zwei E-Mails der gleichen Kampagne - Standard: 3 Tage">Wartezeit zwischen E-Mails:</label>
+                            <div class="wait-time-inputs">
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitDays" min="0" value="3" data-tooltip="Tage">
+                                    <span class="wait-time-unit">Tage</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitHours" min="0" max="23" value="0" data-tooltip="Stunden">
+                                    <span class="wait-time-unit">Std</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitMinutes" min="0" max="59" value="0" data-tooltip="Minuten">
+                                    <span class="wait-time-unit">Min</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitSeconds" min="0" max="59" value="0" data-tooltip="Sekunden">
+                                    <span class="wait-time-unit">Sek</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="checkInterval" data-tooltip="Wie oft das E-Mail-Postfach auf Antworten überprüft wird - Standard: 5 Minuten">Response-Check Intervall (Min):</label>
+                            <input type="number" id="checkInterval" name="EMAIL_CHECK_INTERVAL_MINUTES" min="1" required data-tooltip="Intervall in Minuten für automatische Response-Checks">
+                        </div>
+                        <div class="form-group">
+                            <label for="sendInterval" data-tooltip="Wie oft der E-Mail-Versand-Prozess läuft - Standard: 60 Minuten">E-Mail-Versand Intervall (Min):</label>
+                            <input type="number" id="sendInterval" name="EMAIL_SEND_INTERVAL_MINUTES" min="1" required data-tooltip="Intervall in Minuten zwischen automatischen E-Mail-Versand-Durchläufen">
+                        </div>
+                        <button type="submit" class="btn-primary" data-tooltip="Konfiguration speichern - bei Änderung der Intervalle wird der Scheduler automatisch neu gestartet">Speichern</button>
+                    </form>
+                </section>
+
+                <!-- Section 4: Kampagne hinzufügen -->
+                <section class="settings-section">
+                    <h3>Neue Kampagne</h3>
+                    <form id="addCampaignForm" onsubmit="addCampaign(event)">
+                        <div class="form-group">
+                            <label for="csvFile" data-tooltip="Pfad zur CSV-Datei mit E-Mail-Adressen für die neue Kampagne">CSV-Datei Pfad:</label>
+                            <input type="text" id="csvFile" name="csv_file" placeholder="email_campaign_5.csv" required data-tooltip="Relativer oder absoluter Pfad zur CSV-Datei">
+                        </div>
+                        <button type="submit" class="btn-primary" data-tooltip="Neue Kampagne erstellen - Status wird auf 'nicht gestartet' gesetzt">Hinzufügen</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Farben Modal -->
+    <div id="farbenModal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="closeFarbenModal()"></div>
+        <div class="modal-content" style="max-width: 900px;">
+            <header class="modal-header">
+                <h2>Farben & Themes</h2>
+                <button class="modal-close" onclick="closeFarbenModal()" aria-label="Schließen">&times;</button>
+            </header>
+            <div class="modal-body">
+                <!-- Section 1: Dark Mode Toggle -->
+                <section class="settings-section">
+                    <h3>Modus</h3>
+                    <div class="theme-mode-toggle">
+                        <button class="mode-btn" data-mode="auto" onclick="setThemeMode('auto')">Auto</button>
+                        <button class="mode-btn" data-mode="light" onclick="setThemeMode('light')">Light</button>
+                        <button class="mode-btn" data-mode="dark" onclick="setThemeMode('dark')">Dark</button>
+                    </div>
+                </section>
+
+                <!-- Section 2: Theme Presets -->
+                <section class="settings-section">
+                    <h3>Theme Presets</h3>
+                    <div class="theme-presets-grid">
+                        <div class="preset-card" data-preset="default" onclick="selectPreset('default')">
+                            <div class="preset-name">Default</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#2563eb" title="Primary"></span>
+                                <span class="color-dot" style="background:#14b8a6" title="Success"></span>
+                                <span class="color-dot" style="background:#f59e0b" title="Warning"></span>
+                                <span class="color-dot" style="background:#991b1b" title="Danger"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="ocean" onclick="selectPreset('ocean')">
+                            <div class="preset-name">Ocean</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#0891b2"></span>
+                                <span class="color-dot" style="background:#06b6d4"></span>
+                                <span class="color-dot" style="background:#22d3ee"></span>
+                                <span class="color-dot" style="background:#0e7490"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="forest" onclick="selectPreset('forest')">
+                            <div class="preset-name">Forest</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#16a34a"></span>
+                                <span class="color-dot" style="background:#10b981"></span>
+                                <span class="color-dot" style="background:#84cc16"></span>
+                                <span class="color-dot" style="background:#ca8a04"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="sunset" onclick="selectPreset('sunset')">
+                            <div class="preset-name">Sunset</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#dc2626"></span>
+                                <span class="color-dot" style="background:#f59e0b"></span>
+                                <span class="color-dot" style="background:#ea580c"></span>
+                                <span class="color-dot" style="background:#dc2626"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="purple" onclick="selectPreset('purple')">
+                            <div class="preset-name">Purple</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:#7c3aed"></span>
+                                <span class="color-dot" style="background:#8b5cf6"></span>
+                                <span class="color-dot" style="background:#a78bfa"></span>
+                                <span class="color-dot" style="background:#9333ea"></span>
+                            </div>
+                        </div>
+                        <div class="preset-card" data-preset="custom" onclick="selectCustom()">
+                            <div class="preset-name">Custom</div>
+                            <div class="preset-colors">
+                                <span class="color-dot" style="background:var(--color-primary)"></span>
+                                <span class="color-dot" style="background:var(--color-success)"></span>
+                                <span class="color-dot" style="background:var(--color-warning)"></span>
+                                <span class="color-dot" style="background:var(--color-danger)"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Custom Colors (Collapsible) -->
+                <section class="settings-section" id="customColorsSection" style="display:none;">
+                    <h3>Custom Farben</h3>
+                    <div class="color-pickers-grid">
+                        <div class="color-picker-group">
+                            <label>Primary:</label>
+                            <input type="color" id="color-primary" value="#2563eb" onchange="updateColor('--color-primary', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Success:</label>
+                            <input type="color" id="color-success" value="#14b8a6" onchange="updateColor('--color-success', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Warning:</label>
+                            <input type="color" id="color-warning" value="#f59e0b" onchange="updateColor('--color-warning', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Danger:</label>
+                            <input type="color" id="color-danger" value="#991b1b" onchange="updateColor('--color-danger', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Page BG:</label>
+                            <input type="color" id="bg-page" value="#f8fafc" onchange="updateColor('--bg-page', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Card BG:</label>
+                            <input type="color" id="bg-card" value="#ffffff" onchange="updateColor('--bg-card', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Text Primary:</label>
+                            <input type="color" id="text-primary" value="#1e293b" onchange="updateColor('--text-primary', this.value)">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Text Secondary:</label>
+                            <input type="color" id="text-secondary" value="#64748b" onchange="updateColor('--text-secondary', this.value)">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Actions -->
+                <div style="display:flex;gap:var(--space-4);justify-content:flex-end;padding-top:var(--space-4);">
+                    <button class="btn-secondary" onclick="resetTheme()">Zurücksetzen</button>
+                    <button class="btn-primary" onclick="saveTheme()">Speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto Grid Snap System -->
+    <script src="/static/auto_grid_snap.js"></script>
+
+</body>
+</html>

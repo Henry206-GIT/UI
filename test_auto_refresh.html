@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><title>Auto-Refresh Test</title></head>
+<body>
+<h2>Auto-Refresh Test für Brevo UI</h2>
+<div id="status"></div>
+<div id="data"></div>
+
+<script>
+let count = 0;
+
+async function loadData() {
+    count++;
+    const statusDiv = document.getElementById('status');
+    const dataDiv = document.getElementById('data');
+    
+    statusDiv.innerHTML = `<strong>Refresh #${count}</strong> - ${new Date().toLocaleTimeString()}`;
+    
+    try {
+        const response = await fetch('http://localhost:5001/api/campaigns');
+        const data = await response.json();
+        dataDiv.innerHTML = `
+            <p>Kampagnen: ${data.campaigns.length}</p>
+            <p>Scheduler läuft: ${data.scheduler_running}</p>
+        `;
+    } catch(err) {
+        dataDiv.innerHTML = `<p style="color:red">Fehler: ${err.message}</p>`;
+    }
+}
+
+// Initial
+loadData();
+
+// Alle 5 Sekunden (wie die echte UI)
+setInterval(loadData, 5000);
+
+// Page Visibility Test
+document.addEventListener('visibilitychange', () => {
+    const statusDiv = document.getElementById('status');
+    if (document.hidden) {
+        statusDiv.innerHTML += ' <span style="color:orange">⏸️ TAB INAKTIV</span>';
+    } else {
+        statusDiv.innerHTML += ' <span style="color:green">▶️ TAB AKTIV</span>';
+        loadData(); // Reload bei Tab-Aktivierung
+    }
+});
+</script>
+</body>
+</html>

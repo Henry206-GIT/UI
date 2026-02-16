@@ -1,0 +1,432 @@
+/* ===== Focus-Dokumentation – Hover-basiertes Dokumentations-Overlay =====
+ * Layout: Links die originale Kampagnen-Box, rechts eine fixierte
+ * Erklär-Box. SVG-Linien erscheinen nur beim Hovern über ein Element.
+ * Design-Vererbung: Farben, Radii, Schatten, Fonts aus design-tokens.css
+ */
+
+/* ── Overlay Backdrop ───────────────────────────────────────────── */
+.exploded-view-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  overflow-y: auto;
+  padding: var(--sp-5);        /* 24px */
+  box-sizing: border-box;
+  animation: ev-fade-in 180ms ease-out;
+}
+
+.exploded-view-overlay.hidden {
+  display: none;
+}
+
+@keyframes ev-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Container ──────────────────────────────────────────────────── */
+.ev-container {
+  background: var(--bg-page);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: ev-slide-up 220ms ease-out;
+  margin: auto;
+}
+
+@keyframes ev-slide-up {
+  from { transform: translateY(14px); opacity: 0.75; }
+  to   { transform: translateY(0);    opacity: 1;    }
+}
+
+/* ── Header ─────────────────────────────────────────────────────── */
+.ev-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);  /* 16px 24px */
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-card);
+  flex-shrink: 0;
+  gap: var(--sp-4);
+}
+
+.ev-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.ev-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: var(--lh-lg);
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Status-Badge im Header */
+.ev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid;
+}
+.ev-badge.active        { background: var(--color-success-bg); color: var(--color-success); border-color: var(--color-success); }
+.ev-badge.paused-manual { background: var(--color-warning-bg); color: var(--color-warning); border-color: var(--color-warning); }
+.ev-badge.paused-auto   { background: var(--color-danger-bg);  color: var(--color-danger);  border-color: var(--color-danger);  }
+
+/* Schliessen-Button */
+.ev-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  padding: 0;
+  background: transparent;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--text-xl);
+  line-height: 1;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  flex-shrink: 0;
+}
+.ev-close-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.ev-close-btn:active {
+  transform: scale(0.95);
+}
+
+/* ── Body ───────────────────────────────────────────────────────── */
+.ev-body {
+  display: flex;
+  align-items: stretch;  /* Beide Spalten gleich hoch */
+  position: relative;    /* Anker für absolut positioniertes SVG */
+  padding: var(--sp-5);
+  gap: 0;
+  min-height: 360px;
+}
+
+/* ── Linke Spalte: Original-Box ──────────────────────────────────── */
+.ev-left-panel {
+  width: 400px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.ev-panel-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px dashed var(--border-default);
+}
+
+/* ── Kampagnen-Karte (Vorschau) ──────────────────────────────────── */
+.ev-card-wrapper {
+  position: relative;
+}
+
+/* Details immer aufgeklappt */
+.ev-card-preview .campaign-details-wrapper {
+  grid-template-rows: 1fr !important;
+  margin-top: var(--sp-4) !important;
+}
+
+/* Chevron immer im "offen"-Zustand */
+.ev-card-preview .chevron-icon {
+  transform: rotate(180deg) !important;
+}
+
+/* Pointer-Events für die Preview aktivieren (Hover soll funktionieren).
+   pointer-events: none verhindert sonst auch Hover-Events. */
+.ev-card-preview .ev-no-action {
+  pointer-events: auto !important;
+  cursor: default !important;
+}
+
+/* Standard-Cursor auf allen Preview-Elementen */
+.ev-card-preview,
+.ev-card-preview * {
+  cursor: default !important;
+}
+
+/* Hover-Highlight auf annotierbaren Elementen */
+.ev-card-preview [data-doku-element] {
+  border-radius: var(--radius-sm);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    outline-color 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+/* Highlight-Klasse: wird per JS hinzugefügt */
+.ev-element-focused {
+  outline-color: var(--ev-accent, var(--color-primary)) !important;
+  background-color: color-mix(in srgb, var(--ev-accent, var(--color-primary)) 8%, transparent) !important;
+}
+
+/* ── Lücke zwischen den Spalten (Linien-Bereich) ─────────────────── */
+.ev-gap {
+  width: 72px;
+  flex-shrink: 0;
+}
+
+/* ── Rechte Spalte: Dokumentations-Box (fixiert) ────────────────── */
+.ev-right-panel {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* Bühne: hält Hint und Doc-Box übereinander, zentriert */
+.ev-doc-stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Hint-Text (Initial-Zustand, kein Hover) ────────────────────── */
+.ev-doc-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease-out;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.ev-hint-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  text-align: center;
+  max-width: 220px;
+}
+
+.ev-hint-arrow {
+  font-size: 1.5rem;
+  color: var(--text-tertiary);
+  animation: ev-nudge 2s ease-in-out infinite;
+}
+
+@keyframes ev-nudge {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(-6px); }
+}
+
+.ev-hint-text {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  line-height: var(--lh-base);
+  margin: 0;
+}
+
+/* Wenn ein Element gehovered wird: Hint ausblenden */
+.ev-has-doc .ev-doc-hint {
+  opacity: 0;
+}
+
+/* ── Dokumentations-Box (Hover-Zustand) ─────────────────────────── */
+.ev-doc-box {
+  position: absolute;
+  inset: auto 0;           /* horizontale Ausdehnung */
+  /* Vertikale Zentrierung via transform */
+  top: 50%;
+  transform: translateY(calc(-50% + 10px));
+
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-default); /* Fallback, wird inline überschrieben */
+  border-radius: var(--radius-md);           /* 8px – wie Buttons */
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease-out,
+    transform 0.18s ease-out,
+    border-color 0.1s ease-out;
+}
+
+/* Sichtbarer Zustand */
+.ev-has-doc .ev-doc-box {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%);
+}
+
+/* Doc-Box Header */
+.ev-doc-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);     /* 8px 12px */
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid;             /* color set inline */
+  /* color + background set inline via JS */
+}
+
+.ev-doc-header .icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Doc-Box Body */
+.ev-doc-body {
+  padding: var(--sp-3) var(--sp-3) var(--sp-4); /* 12px 12px 16px */
+}
+
+.ev-doc-description {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  color: var(--text-secondary);
+}
+
+/* ── SVG-Verbindungslinien ──────────────────────────────────────── */
+.ev-lines-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+/* Die Linien-Gruppe: Opacity-Transition für Fade-in/out */
+.ev-line-group {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.ev-line-group.ev-line-visible {
+  opacity: 1;
+}
+
+/* ── Doku-Trigger-Button (in jeder Kampagnen-Box) ────────────────── */
+.doku-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-tap);    /* 40px */
+  height: var(--size-tap);
+  padding: 0;
+  background: var(--bg-subtle) !important;
+  color: var(--color-primary) !important;
+  border: 1.5px solid var(--border-default) !important;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all var(--transition-normal);
+  flex-shrink: 0;
+}
+
+.doku-button .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 2;
+  transition: transform var(--transition-quick);
+}
+
+.doku-button:hover {
+  background: var(--color-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.doku-button:hover .icon {
+  transform: scale(1.1);
+}
+
+.doku-button:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .ev-left-panel {
+    width: 320px;
+  }
+  .ev-gap {
+    width: 48px;
+  }
+}
+
+@media (max-width: 700px) {
+  .ev-body {
+    flex-direction: column;
+    gap: var(--sp-5);
+  }
+  .ev-left-panel {
+    width: 100%;
+  }
+  .ev-gap {
+    display: none;
+  }
+  .ev-lines-svg {
+    display: none;
+  }
+  .ev-right-panel {
+    width: 100%;
+  }
+  .ev-doc-stage {
+    min-height: 200px;
+  }
+  .ev-doc-box {
+    /* Im Mobile-Layout: keine absolute Zentrierung */
+    position: relative;
+    top: auto;
+    transform: none;
+    inset: auto;
+  }
+  .ev-has-doc .ev-doc-box {
+    transform: none;
+  }
+}

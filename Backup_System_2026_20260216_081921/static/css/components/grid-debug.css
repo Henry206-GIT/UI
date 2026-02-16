@@ -1,0 +1,137 @@
+/* ===================================================
+ * Grid Debug Visualizer
+ * Toggle via "Grid Debug" button (top-right header).
+ * Overlay shows:
+ *   1) Horizontal baseline lines  every 8px (red)
+ *   2) Vertical column lines (CSS gradient, blue)
+ * Both layers use pointer-events:none so they never
+ * block interaction with the UI beneath.
+ * Columns are re-computed on resize & scroll via JS.
+ * =================================================== */
+
+/* =======================================================
+ * Grid Debug Visualizer – v2
+ *
+ * Overlay layers (both pointer-events:none):
+ *   A) .grid-debug-cols   – vertical column bands (12-col)
+ *   B) .grid-debug-rows   – horizontal baseline lines
+ *
+ * Key properties:
+ *  • background-image / background-size set by JS per mode
+ *  • background-position-y updated on every scroll event so
+ *    lines stay DOCUMENT-ANCHORED (follow content, not viewport)
+ *  • Columns recalculated on resize / scroll / accordion open
+ *
+ * Modes:  4px | 8px | 16px | 24px | 32px
+ *  Each mode has its own colour so they are instantly distinct.
+ *
+ * Snap-Check:
+ *  Scans visible key elements, checks top + height % gridSize,
+ *  adds CSS outline:
+ *    green  (grid-snap-ok)   = delta 0 px
+ *    orange (grid-snap-warn) = delta 1-3 px
+ *    red    (grid-snap-err)  = delta 4+ px
+ *  Uses CSS outline (not border) → ZERO layout impact.
+ * ======================================================= */
+
+/* ── Overlay container ──────────────────────────────── */
+.grid-debug-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8999;
+}
+.grid-debug-overlay.is-visible { display: block; }
+
+/* Column + row + vertical grid line sublayers */
+.grid-debug-cols,
+.grid-debug-rows,
+.grid-debug-verts {
+  position: absolute;
+  inset: 0;
+  /* background-image / background-size / background-position
+     are all set dynamically by GridVisualizer JS */
+}
+
+/* ── Floating debug panel ───────────────────────────── */
+.grid-debug-panel {
+  display: none;
+  position: fixed;          /* JS sets top + right after measuring btn */
+  z-index: 9001;
+  pointer-events: all;      /* panel itself IS interactive */
+  background: var(--bg-card);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: 8px; /* 2u – was 6px 8px, not uniform grid */
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-md);
+  max-width: 340px;
+}
+.grid-debug-panel.is-visible { display: flex; }
+
+/* Mode selector buttons */
+.grid-mode-btn {
+  padding: 0 8px;
+  height: 24px;             /* 3u */
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 80ms ease-out;
+  white-space: nowrap;
+  line-height: 24px; /* 3u – was 22px, not on grid */
+  box-sizing: border-box;
+  user-select: none;
+}
+.grid-mode-btn:hover:not(.is-active) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+/* Active states – each mode gets its grid colour */
+.grid-mode-btn.is-active[data-grid-px="4"]  { background: #a855f7; border-color: #a855f7; color: #fff; }
+.grid-mode-btn.is-active[data-grid-px="8"]  { background: #dc2626; border-color: #dc2626; color: #fff; }
+.grid-mode-btn.is-active[data-grid-px="16"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.grid-mode-btn.is-active[data-grid-px="24"] { background: #059669; border-color: #059669; color: #fff; }
+.grid-mode-btn.is-active[data-grid-px="32"] { background: #d97706; border-color: #d97706; color: #fff; }
+
+/* Snap-check button */
+.grid-mode-btn.snap-active {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-card);
+}
+
+/* Vertical separator */
+.grid-panel-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+/* Snap stats readout */
+.grid-snap-stats {
+  font-size: 10px;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  line-height: 24px;
+  min-width: 72px;
+}
+
+/* ── Snap-check outline classes ─────────────────────── */
+/* outline never affects layout (unlike border) */
+.grid-snap-ok   { outline: 2px solid rgba(5,  150, 105, 0.75) !important; outline-offset: 1px; }
+.grid-snap-warn { outline: 2px solid rgba(217,119,  6, 0.85)  !important; outline-offset: 1px; }
+.grid-snap-err  { outline: 2px solid rgba(220, 38, 38, 0.9)   !important; outline-offset: 1px; }
+
+/* Header toggle button styles moved to header.css for consistency */

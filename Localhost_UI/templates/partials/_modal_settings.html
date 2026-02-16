@@ -1,0 +1,87 @@
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="closeSettings()"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>Einstellungen & Steuerung</h2>
+                <button class="modal-close" onclick="closeSettings()" aria-label="Schließen">×</button>
+            </header>
+            <div class="modal-body">
+                <!-- Section 1: Scheduler-Steuerung -->
+                <section class="settings-section">
+                    <h3>Scheduler</h3>
+                    <div class="status-display" data-doku-element="scheduler-status" data-tooltip="Aktueller Status des Schedulers - läuft oder gestoppt">
+                        <span>Status:</span>
+                        <span id="schedulerStatusText">Lädt...</span>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" data-doku-element="scheduler-start" onclick="startScheduler()" data-tooltip="Scheduler starten - automatischer E-Mail-Versand und Response-Checks werden aktiviert">Starten</button>
+                        <button class="btn-secondary" data-doku-element="scheduler-stop" onclick="stopScheduler()" data-tooltip="Scheduler stoppen - alle automatischen Prozesse werden pausiert">Stoppen</button>
+                    </div>
+                    <div id="jobsInfo" class="jobs-info"></div>
+                </section>
+
+                <!-- Section 2: Manuelle Aktionen -->
+                <section class="settings-section">
+                    <h3>Manuelle Aktionen</h3>
+                    <button class="btn-action" data-doku-element="manual-response-check" onclick="manualResponseCheck()" data-tooltip="E-Mail-Postfach manuell auf Antworten überprüfen - pausiert Kampagnen bei Antworten">
+                        <svg class="icon"><use href="#icon-mail"/></svg>
+                        Response-Check durchführen
+                    </button>
+                    <button class="btn-action" data-doku-element="manual-email-send" onclick="manualEmailSend()" data-tooltip="E-Mail-Versand manuell auslösen - versendet alle fälligen E-Mails sofort">
+                        <svg class="icon"><use href="#icon-send"/></svg>
+                        E-Mails jetzt senden
+                    </button>
+                </section>
+
+                <!-- Section 3: Timer-Konfiguration -->
+                <section class="settings-section">
+                    <h3>Timer-Konfiguration</h3>
+                    <form id="configForm" onsubmit="saveConfig(event)">
+                        <div class="form-group">
+                            <label data-tooltip="Wartezeit zwischen zwei E-Mails der gleichen Kampagne - Standard: 3 Tage">Wartezeit zwischen E-Mails:</label>
+                            <div class="wait-time-inputs" data-doku-element="wait-time-inputs">
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitDays" min="0" value="3" data-tooltip="Tage">
+                                    <span class="wait-time-unit">Tage</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitHours" min="0" max="23" value="0" data-tooltip="Stunden">
+                                    <span class="wait-time-unit">Std</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitMinutes" min="0" max="59" value="0" data-tooltip="Minuten">
+                                    <span class="wait-time-unit">Min</span>
+                                </div>
+                                <div class="wait-time-field">
+                                    <input type="number" id="waitSeconds" min="0" max="59" value="0" data-tooltip="Sekunden">
+                                    <span class="wait-time-unit">Sek</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="checkInterval" data-tooltip="Wie oft das E-Mail-Postfach auf Antworten überprüft wird - Standard: 5 Minuten">Response-Check Intervall (Min):</label>
+                            <input type="number" id="checkInterval" data-doku-element="check-interval" name="EMAIL_CHECK_INTERVAL_MINUTES" min="1" required data-tooltip="Intervall in Minuten für automatische Response-Checks">
+                        </div>
+                        <div class="form-group">
+                            <label for="sendInterval" data-tooltip="Wie oft der E-Mail-Versand-Prozess läuft - Standard: 60 Minuten">E-Mail-Versand Intervall (Min):</label>
+                            <input type="number" id="sendInterval" data-doku-element="send-interval" name="EMAIL_SEND_INTERVAL_MINUTES" min="1" required data-tooltip="Intervall in Minuten zwischen automatischen E-Mail-Versand-Durchläufen">
+                        </div>
+                        <button type="submit" class="btn-primary" data-doku-element="config-save" data-tooltip="Konfiguration speichern - bei Änderung der Intervalle wird der Scheduler automatisch neu gestartet">Speichern</button>
+                    </form>
+                </section>
+
+                <!-- Section 4: Kampagne hinzufügen -->
+                <section class="settings-section">
+                    <h3>Neue Kampagne</h3>
+                    <form id="addCampaignForm" onsubmit="addCampaign(event)">
+                        <div class="form-group">
+                            <label for="csvFile" data-tooltip="Pfad zur CSV-Datei mit E-Mail-Adressen für die neue Kampagne">CSV-Datei Pfad:</label>
+                            <input type="text" id="csvFile" data-doku-element="csv-file-input" name="csv_file" placeholder="email_campaign_5.csv" required data-tooltip="Relativer oder absoluter Pfad zur CSV-Datei">
+                        </div>
+                        <button type="submit" class="btn-primary" data-doku-element="add-campaign-btn" data-tooltip="Neue Kampagne erstellen - Status wird auf 'nicht gestartet' gesetzt">Hinzufügen</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>

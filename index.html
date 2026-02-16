@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Monitor - E-Mail Automatisierung</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📧 Campaign Monitor</h1>
+                <p class="subtitle">Multi-Campaign E-Mail Automatisierung</p>
+            </div>
+            <div class="refresh-indicator" id="refreshIndicator">
+                <span class="refresh-dot"></span>
+                <span>Auto-Refresh aktiv</span>
+            </div>
+        </header>
+
+        <!-- Statistiken Dashboard -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <div class="stat-label">Gesamte Kampagnen</div>
+                    <div class="stat-value" id="totalCampaigns">-</div>
+                </div>
+            </div>
+            
+            <div class="stat-card stat-success">
+                <div class="stat-icon">🟢</div>
+                <div class="stat-content">
+                    <div class="stat-label">Aktive Kampagnen</div>
+                    <div class="stat-value" id="activeCampaigns">-</div>
+                </div>
+            </div>
+            
+            <div class="stat-card stat-warning">
+                <div class="stat-icon">🔴</div>
+                <div class="stat-content">
+                    <div class="stat-label">Pausierte Kampagnen</div>
+                    <div class="stat-value" id="pausedCampaigns">-</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <div class="stat-label">E-Mails gesendet</div>
+                    <div class="stat-value" id="totalSent">-</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-content">
+                    <div class="stat-label">Noch zu senden</div>
+                    <div class="stat-value" id="totalRemaining">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kampagnen Liste -->
+        <div class="campaigns-section">
+            <h2 class="section-title">Kampagnen Übersicht</h2>
+            <div id="campaignsList" class="campaigns-list">
+                <!-- Kampagnen werden hier dynamisch eingefügt -->
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Lade Kampagnen...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Letzte Aktualisierung: <span id="lastUpdate">-</span></p>
+            <p class="footer-note">Daten werden alle 5 Sekunden automatisch aktualisiert</p>
+        </footer>
+    </div>
+
+    <script>
+        let updateInterval;
+
+        // Daten laden
+        async function loadCampaigns() {
+            try {
+                const response = await fetch('/api/campaigns');
+                const data = await response.json();
+                
+                updateStats(data.stats);
+                updateCampaignsList(data.campaigns);
+                updateTimestamp(data.timestamp);
+            } catch (error) {
+                console.error('Fehler beim Laden der Daten:', error);
+                showError();
+            }
+        }
+
+        // Statistiken aktualisieren
+        function updateStats(stats) {
+            document.getElementById('totalCampaigns').textContent = stats.total_campaigns;
+            document.getElementById('activeCampaigns').textContent = stats.active;
+            document.getElementById('pausedCampaigns').textContent = stats.paused;
+            document.getElementById('totalSent').textContent = stats.total_sent.toLocaleString('de-DE');
+            document.getElementById('totalRemaining').textContent = stats.total_remaining.toLocaleString('de-DE');
+        }
+
+        // Kampagnen-Liste aktualisieren
+        function updateCampaignsList(campaigns) {
+            const container = document.getElementById('campaignsList');
+            
+            if (campaigns.length === 0) {
+                container.innerHTML = '<div class="no-campaigns">Keine Kampagnen gefunden</div>';
+                return;
+            }
+
+            container.innerHTML = campaigns.map(campaign => `
+                <div class="campaign-card ${campaign.status}">
+                    <div class="campaign-header">
+                        <div class="campaign-title">
+                            <span class="campaign-status-icon">${campaign.status === 'active' ? '🟢' : '🔴'}</span>
+                            <h3>Kampagne ${campaign.index}</h3>
+                            <span class="status-badge ${campaign.status}">${campaign.status === 'active' ? 'AKTIV' : 'PAUSIERT'}</span>
+                        </div>
+                        <div class="campaign-file">📄 ${campaign.csv_file}</div>
+                    </div>
+                    
+                    <div class="campaign-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${campaign.progress}%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span>${campaign.sent} / ${campaign.total} gesendet</span>
+                            <span>${campaign.progress}%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Verbleibend:</span>
+                            <span class="detail-value">${campaign.remaining} E-Mails</span>
+                        </div>
+                        ${campaign.last_sent ? `
+                        <div class="detail-item">
+                            <span class="detail-label">Letzter Versand:</span>
+                            <span class="detail-value">${campaign.last_sent}</span>
+                        </div>
+                        ` : ''}
+                        ${campaign.paused_by ? `
+                        <div class="detail-item paused-by">
+                            <span class="detail-label">⚠️ Pausiert durch Antwort:</span>
+                            <span class="detail-value">${campaign.paused_by}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Zeitstempel aktualisieren
+        function updateTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            document.getElementById('lastUpdate').textContent = date.toLocaleString('de-DE');
+        }
+
+        // Fehler anzeigen
+        function showError() {
+            const container = document.getElementById('campaignsList');
+            container.innerHTML = '<div class="error">❌ Fehler beim Laden der Daten</div>';
+        }
+
+        // Auto-Refresh starten
+        function startAutoRefresh() {
+            loadCampaigns(); // Sofort laden
+            updateInterval = setInterval(loadCampaigns, 5000); // Alle 5 Sekunden
+        }
+
+        // Bei Seitenaufruf starten
+        document.addEventListener('DOMContentLoaded', startAutoRefresh);
+
+        // Cleanup bei Seitenwechsel
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        });
+    </script>
+</body>
+</html>

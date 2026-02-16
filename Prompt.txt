@@ -1,0 +1,15 @@
+Ich moechte eine Brevo Email automatisierung erstellen.
+
+Mache zunächst eine Internet Suche und schaue dir die Brevo API Dokumentaion genau an.
+
+ich habe eine CSV wo im ersten reihe die Email-Addresse steht im zweiten den Bertreff und im dritten die eigentliche Email die versendet werden soll.
+Jede Zeile hat eine andere Email-Addresse, Bertreff und Email-Inhalt
+
+
+ingesatmt 10 zeilen. mit jeweils Email-Addresse , Bertreff und eigentlicher Email
+
+gib mir ein python script was die prevo API verwendet was fogendes automatisiert.
+
+es schickt die erste email raus indem es email , Betreff und email-inhalt aus der csv nimmt. von der ersten Zeile.
+
+kommt nach 3 tagen keine antwort soll die nächste email versendet werden mit denn infos aus zeile 2 etc..

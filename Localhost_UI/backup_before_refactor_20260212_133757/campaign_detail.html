@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kampagne Details</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Theme Injection -->
+    {% if theme_config and theme_config.custom_colors %}
+    <style id="customThemeStyles">
+    :root {
+      {% for variable, value in theme_config.custom_colors.items() %}
+      {{ variable }}: {{ value }};
+      {% endfor %}
+    }
+    </style>
+    {% endif %}
+
+    {% if theme_config and theme_config.mode == 'light' %}
+    <script>document.body.classList.add('theme-light');</script>
+    {% elif theme_config and theme_config.mode == 'dark' %}
+    <script>document.body.classList.add('theme-dark');</script>
+    {% endif %}
+
+    <style>
+        /* ── Detail-Page Layout ── */
+        .detail-page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: var(--space-4) var(--space-4) var(--space-8);
+        }
+
+        .detail-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            transition: color var(--transition-fast), background var(--transition-fast);
+            margin-bottom: var(--space-4);
+        }
+        .detail-back-btn:hover {
+            color: var(--color-text-primary);
+            background: var(--color-surface-raised);
+        }
+        .detail-back-btn .icon { color: var(--color-text-secondary); }
+
+        .detail-page-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-6);
+            flex-wrap: wrap;
+        }
+        .detail-page-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin: 0;
+        }
+        .detail-filename {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            font-weight: 400;
+        }
+
+        /* ── Sections ── */
+        .detail-section {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            margin-bottom: var(--space-4);
+        }
+        .detail-section-title {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 0 0 var(--space-4) 0;
+        }
+
+        /* ── Status Grid ── */
+        .detail-status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: var(--space-4);
+        }
+        .detail-stat {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+        }
+        .detail-stat-label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .detail-stat-value {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+        .detail-stat-value.muted { color: var(--color-text-secondary); font-weight: 400; }
+
+        /* ── Scheduler Warning ── */
+        .detail-scheduler-warning {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+            border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
+            border-radius: var(--radius-md);
+            padding: var(--space-3) var(--space-4);
+            margin-bottom: var(--space-4);
+            font-size: var(--font-size-sm);
+            color: var(--color-warning);
+        }
+
+        /* ── Progress ── */
+        .detail-progress-bar-wrapper {
+            margin-bottom: var(--space-3);
+        }
+        .detail-progress-bar-track {
+            height: 16px;
+            background: var(--color-surface-raised);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+        }
+        .detail-progress-bar-fill {
+            height: 100%;
+            background: var(--color-success);
+            border-radius: var(--radius-full);
+            transition: width 0.6s ease;
+        }
+        .detail-progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--space-2);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+        .detail-progress-pct {
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        /* ── Email Table ── */
+        .email-table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+        }
+        .email-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--font-size-sm);
+        }
+        .email-table th {
+            background: var(--color-surface-raised);
+            padding: var(--space-3) var(--space-4);
+            text-align: left;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--color-border);
+            white-space: nowrap;
+        }
+        .email-table td {
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--color-border-subtle);
+            color: var(--color-text-primary);
+            vertical-align: middle;
+        }
+        .email-table tr:last-child td { border-bottom: none; }
+        .email-table tr:hover td { background: var(--color-surface-raised); }
+
+        .email-table td.col-index {
+            color: var(--color-text-muted);
+            font-size: var(--font-size-xs);
+            width: 40px;
+        }
+        .email-table td.col-email { font-family: monospace; font-size: 0.8rem; }
+
+        .email-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .email-status-sent { color: var(--color-success); }
+        .email-status-pending { color: var(--color-text-muted); }
+
+        /* ── Actions ── */
+        .detail-actions {
+            display: flex;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+
+        /* ── Pause Reason ── */
+        .detail-pause-info {
+            margin-top: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            background: color-mix(in srgb, var(--color-warning) 8%, transparent);
+            border: 1px solid color-mix(in srgb, var(--color-warning) 25%, transparent);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+        .detail-pause-info strong { color: var(--color-warning); }
+
+        /* ── Loading / Error ── */
+        .detail-loading {
+            text-align: center;
+            padding: var(--space-8);
+            color: var(--color-text-muted);
+        }
+        .detail-error {
+            text-align: center;
+            padding: var(--space-6);
+            color: var(--color-danger);
+        }
+
+        /* ── Table filter / search ── */
+        .table-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-3);
+            flex-wrap: wrap;
+        }
+        .table-filter-btn {
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .table-filter-btn.active,
+        .table-filter-btn:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+        .table-count {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-muted);
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+<!-- SVG Icons (inline aus icons.svg) -->
+<div id="svg-placeholder" style="display:none;"></div>
+
+<main class="detail-page" id="detail-main">
+    <div class="detail-loading">Lade Kampagnendaten...</div>
+</main>
+
+<script>
+    const CAMPAIGN_ID = {{ campaign_id }};
+
+    // SVG Icons inline laden
+    fetch('/static/icons.svg')
+        .then(r => r.text())
+        .then(svg => {
+            document.getElementById('svg-placeholder').innerHTML = svg;
+        });
+
+    let campaignData = null;
+    let filterMode = 'all'; // all | sent | pending
+    let autoRefreshTimer = null;
+
+    function formatTimeRemaining(seconds) {
+        if (seconds === null || seconds === undefined) return '—';
+        if (seconds <= 0) return 'Bereit';
+        const d = Math.floor(seconds / 86400);
+        const h = Math.floor((seconds % 86400) / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = seconds % 60;
+        if (d > 0) return `${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function getStatusLabel(status) {
+        const map = { active: 'AKTIV', paused: 'PAUSIERT', not_started: 'NICHT GESTARTET', blacklisted: 'BLACKLIST' };
+        return map[status] || status.toUpperCase();
+    }
+    function getStatusClass(status) {
+        const map = { active: 'active', paused: 'paused', not_started: 'not-started', blacklisted: 'blacklisted' };
+        return map[status] || '';
+    }
+
+    function renderPage(d) {
+        campaignData = d;
+        const isActive = d.status === 'active';
+        const isPaused = d.status === 'paused';
+        const isBlacklisted = d.status === 'blacklisted';
+        const isNotStarted = d.status === 'not_started';
+
+        // Filtered emails
+        const filteredEmails = d.emails.filter(e => {
+            if (filterMode === 'sent') return e.status === 'sent';
+            if (filterMode === 'pending') return e.status === 'pending';
+            return true;
+        });
+
+        const sentCount = d.emails.filter(e => e.status === 'sent').length;
+        const pendingCount = d.emails.filter(e => e.status === 'pending').length;
+
+        const schedulerWarning = (isActive && !d.scheduler_running) ? `
+            <div class="detail-scheduler-warning">
+                <svg class="icon icon-sm"><use href="#icon-alert"/></svg>
+                <span>Scheduler gestoppt – E-Mails werden aktuell nicht versendet</span>
+            </div>
+        ` : '';
+
+        const pauseInfo = (d.paused_by || d.pause_reason) ? `
+            <div class="detail-pause-info">
+                <strong>Pausiert durch:</strong> ${escapeHtml(d.paused_by || '—')}
+                ${d.pause_reason ? `<br><strong>Grund:</strong> ${escapeHtml(d.pause_reason)}` : ''}
+            </div>
+        ` : '';
+
+        // Action buttons
+        let actionButtons = '';
+        if (isNotStarted) {
+            actionButtons = `
+                <button class="control-button start-button" onclick="startCampaign()">
+                    <svg class="icon icon-sm"><use href="#icon-send"/></svg>
+                    Starten
+                </button>
+            `;
+        } else if (isActive) {
+            actionButtons = `
+                <button class="control-button pause-button" onclick="toggleCampaign()">
+                    <svg class="icon icon-sm"><use href="#icon-pause"/></svg>
+                    Pausieren
+                </button>
+            `;
+        } else if (isPaused) {
+            actionButtons = `
+                <button class="control-button resume-button" onclick="toggleCampaign()">
+                    <svg class="icon icon-sm"><use href="#icon-send"/></svg>
+                    Fortsetzen
+                </button>
+                <button class="control-button blacklist-button" onclick="toggleBlacklist()">
+                    <svg class="icon icon-sm"><use href="#icon-x-circle"/></svg>
+                    Blacklist
+                </button>
+            `;
+        } else if (isBlacklisted) {
+            actionButtons = `
+                <button class="control-button blacklist-button blacklisted-active" onclick="toggleBlacklist()">
+                    <svg class="icon icon-sm"><use href="#icon-check-circle"/></svg>
+                    Von Blacklist entfernen
+                </button>
+            `;
+        }
+
+        // Reset-Button für alle Status außer not_started
+        if (!isNotStarted) {
+            actionButtons += `
+                <button class="control-button reset-button"
+                        onclick="resetCampaign()"
+                        data-tooltip="Setzt die Kampagne vollständig zurück (Status, Fortschritt, gesendete E-Mails)">
+                    <svg class="icon icon-sm"><use href="#icon-refresh"/></svg>
+                    Zurücksetzen
+                </button>
+            `;
+        }
+
+        // Email rows
+        const emailRows = filteredEmails.length === 0
+            ? `<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:var(--space-6)">Keine Einträge</td></tr>`
+            : filteredEmails.map(e => `
+                <tr>
+                    <td class="col-index">${e.index}</td>
+                    <td class="col-email">${escapeHtml(e.email)}</td>
+                    <td>${escapeHtml(e.name)}</td>
+                    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(e.subject)}">${escapeHtml(e.subject)}</td>
+                    <td>
+                        ${e.status === 'sent'
+                            ? `<span class="email-status-badge email-status-sent"><svg class="icon" style="width:14px;height:14px"><use href="#icon-check"/></svg> Gesendet</span>`
+                            : `<span class="email-status-badge email-status-pending"><svg class="icon" style="width:14px;height:14px"><use href="#icon-clock"/></svg> Ausstehend</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+
+        document.getElementById('detail-main').innerHTML = `
+            <a href="/" class="detail-back-btn">
+                <svg class="icon icon-sm"><use href="#icon-arrow-left"/></svg>
+                Dashboard
+            </a>
+
+            <div class="detail-page-header">
+                <h1 class="detail-page-title">
+                    Kampagne ${d.campaign_id}
+                    <span class="detail-filename">· ${escapeHtml(d.csv_filename)}</span>
+                </h1>
+                <span class="status-badge ${getStatusClass(d.status)}">${getStatusLabel(d.status)}</span>
+            </div>
+
+            ${schedulerWarning}
+
+            <!-- Status Übersicht -->
+            <div class="detail-section">
+                <p class="detail-section-title">Status</p>
+                <div class="detail-status-grid">
+                    <div class="detail-stat">
+                        <span class="detail-stat-label">Status</span>
+                        <span class="detail-stat-value">${getStatusLabel(d.status)}</span>
+                    </div>
+                    <div class="detail-stat">
+                        <span class="detail-stat-label">Letzte E-Mail</span>
+                        <span class="detail-stat-value ${d.last_sent ? '' : 'muted'}">${d.last_sent || 'Noch keine'}</span>
+                    </div>
+                    <div class="detail-stat">
+                        <span class="detail-stat-label">Nächste E-Mail</span>
+                        <span class="detail-stat-value ${d.next_send_time ? '' : 'muted'}" id="detail-next-send">
+                            ${d.time_remaining_seconds !== null && d.time_remaining_seconds !== undefined
+                                ? formatTimeRemaining(d.time_remaining_seconds)
+                                : '—'}
+                        </span>
+                    </div>
+                    <div class="detail-stat">
+                        <span class="detail-stat-label">CSV-Datei</span>
+                        <span class="detail-stat-value" style="font-size:var(--font-size-sm);word-break:break-all">${escapeHtml(d.csv_filename)}</span>
+                    </div>
+                </div>
+                ${pauseInfo}
+            </div>
+
+            <!-- Fortschritt -->
+            <div class="detail-section">
+                <p class="detail-section-title">Fortschritt</p>
+                <div class="detail-progress-bar-wrapper">
+                    <div class="detail-progress-bar-track">
+                        <div class="detail-progress-bar-fill" style="width:${d.progress}%"></div>
+                    </div>
+                    <div class="detail-progress-labels">
+                        <span><strong>${d.sent}</strong> von <strong>${d.total}</strong> gesendet</span>
+                        <span class="detail-progress-pct">${d.progress}%</span>
+                    </div>
+                </div>
+                <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-top:var(--space-2)">
+                    <span style="color:var(--color-text-muted)">Noch ausstehend:</span>
+                    <strong style="color:var(--color-text-primary)">${d.remaining}</strong>
+                </div>
+            </div>
+
+            <!-- E-Mail Übersicht -->
+            <div class="detail-section">
+                <p class="detail-section-title">E-Mail Übersicht</p>
+                <div class="table-controls">
+                    <button class="table-filter-btn ${filterMode === 'all' ? 'active' : ''}" onclick="setFilter('all')">Alle (${d.total})</button>
+                    <button class="table-filter-btn ${filterMode === 'sent' ? 'active' : ''}" onclick="setFilter('sent')">Gesendet (${sentCount})</button>
+                    <button class="table-filter-btn ${filterMode === 'pending' ? 'active' : ''}" onclick="setFilter('pending')">Ausstehend (${pendingCount})</button>
+                    <span class="table-count">${filteredEmails.length} Einträge</span>
+                </div>
+                <div class="email-table-wrapper">
+                    <table class="email-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>E-Mail</th>
+                                <th>Name</th>
+                                <th>Betreff</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="email-tbody">${emailRows}</tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Aktionen -->
+            <div class="detail-section">
+                <p class="detail-section-title">Aktionen</p>
+                <div class="detail-actions" id="detail-actions">
+                    ${actionButtons}
+                </div>
+            </div>
+        `;
+
+        // Countdown-Timer starten falls aktiv
+        if (d.time_remaining_seconds > 0 && !isPaused && !isNotStarted) {
+            startCountdown(d.time_remaining_seconds);
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    let countdownInterval = null;
+    let currentSeconds = 0;
+
+    function startCountdown(seconds) {
+        if (countdownInterval) clearInterval(countdownInterval);
+        currentSeconds = seconds;
+        countdownInterval = setInterval(() => {
+            currentSeconds = Math.max(0, currentSeconds - 1);
+            const el = document.getElementById('detail-next-send');
+            if (el) el.textContent = formatTimeRemaining(currentSeconds);
+        }, 1000);
+    }
+
+    async function loadData() {
+        try {
+            const response = await fetch(`/api/campaign/${CAMPAIGN_ID}/detail`);
+            if (!response.ok) {
+                if (response.status === 404) {
+                    document.getElementById('detail-main').innerHTML =
+                        '<div class="detail-error">Kampagne nicht gefunden. <a href="/">Zurück zum Dashboard</a></div>';
+                    return;
+                }
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            renderPage(data);
+        } catch (err) {
+            console.error('Fehler beim Laden:', err);
+            if (!campaignData) {
+                document.getElementById('detail-main').innerHTML =
+                    `<div class="detail-error">Fehler beim Laden der Daten: ${err.message}<br><a href="/">Zurück zum Dashboard</a></div>`;
+            }
+        }
+    }
+
+    function setFilter(mode) {
+        filterMode = mode;
+        if (campaignData) renderPage(campaignData);
+    }
+
+    async function startCampaign() {
+        try {
+            const r = await fetch(`/api/campaign/${CAMPAIGN_ID}/start`, { method: 'POST' });
+            const d = await r.json();
+            if (d.success) await loadData();
+            else alert('Fehler: ' + (d.error || 'Unbekannt'));
+        } catch (e) { alert('Netzwerkfehler'); }
+    }
+
+    async function toggleCampaign() {
+        try {
+            const r = await fetch(`/api/campaign/${CAMPAIGN_ID}/toggle`, { method: 'POST' });
+            const d = await r.json();
+            if (d.success) await loadData();
+            else alert('Fehler: ' + (d.error || 'Unbekannt'));
+        } catch (e) { alert('Netzwerkfehler'); }
+    }
+
+    async function toggleBlacklist() {
+        const action = campaignData?.status === 'blacklisted' ? 'von der Blacklist entfernen' : 'zur Blacklist hinzufügen';
+        if (!confirm(`Kampagne ${action}?`)) return;
+        try {
+            const r = await fetch(`/api/campaign/${CAMPAIGN_ID}/blacklist`, { method: 'POST' });
+            const d = await r.json();
+            if (d.success) await loadData();
+            else alert('Fehler: ' + (d.error || 'Unbekannt'));
+        } catch (e) { alert('Netzwerkfehler'); }
+    }
+
+    async function resetCampaign() {
+        const campaignName = campaignData?.csv_filename || `Kampagne ${CAMPAIGN_ID}`;
+
+        // Bestätigungs-Dialog
+        if (!confirm(`⚠️ ACHTUNG: Kampagne "${campaignName}" wirklich zurücksetzen?\n\n` +
+                     `Dies löscht ALLE Fortschritte:\n` +
+                     `• Status wird auf "Nicht gestartet" gesetzt\n` +
+                     `• Alle gesendeten E-Mails werden zurückgesetzt\n` +
+                     `• Empfangene Antworten werden gelöscht\n\n` +
+                     `Diese Aktion kann NICHT rückgängig gemacht werden!\n\n` +
+                     `Fortfahren?`)) {
+            return;
+        }
+
+        try {
+            const r = await fetch(`/api/campaign/${CAMPAIGN_ID}/reset`, {
+                method: 'POST'
+            });
+            const d = await r.json();
+
+            if (d.success) {
+                await loadData(); // Daten neu laden
+                alert('✓ Kampagne erfolgreich zurückgesetzt');
+            } else {
+                alert('Fehler: ' + (d.error || 'Unbekannt'));
+            }
+        } catch (e) {
+            alert('Netzwerkfehler beim Zurücksetzen');
+            console.error(e);
+        }
+    }
+
+    // Auto-Refresh alle 10 Sekunden
+    function startAutoRefresh() {
+        autoRefreshTimer = setInterval(loadData, 10000);
+    }
+
+    // Init
+    loadData().then(() => startAutoRefresh());
+</script>
+</body>
+</html>

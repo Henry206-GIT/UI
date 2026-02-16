@@ -1,0 +1,27 @@
+{
+  "mode": "dark",
+  "preset": "custom",
+  "custom_colors": {
+    "--bg-card": "#1f1f1f",
+    "--bg-page": "#0f0f13",
+    "--bg-subtle": "#2c2c2c",
+    "--border-accent": "#8AA4FF",
+    "--border-default": "#5e5c64",
+    "--border-strong": "#4d4d4d",
+    "--color-danger": "#F07A76",
+    "--color-danger-bg": "#2C1010",
+    "--color-neutral": "#9AA4C0",
+    "--color-primary": "#5e5c64",
+    "--color-primary-hover": "#A0BCFF",
+    "--color-success": "#5DD8BC",
+    "--color-success-bg": "#0D2E24",
+    "--color-warning": "#EDD068",
+    "--color-warning-bg": "#2A1D08",
+    "--text-primary": "#ebebeb",
+    "--text-secondary": "#a1a1a1",
+    "--text-tertiary": "#666666"
+  },
+  "last_updated": "2026-02-13T19:56:31.151940",
+  "world_color": "#0d0f17",
+  "world_saturation": 0
+}
